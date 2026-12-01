@@ -137,7 +137,7 @@ export const contact = {
 export interface Pic { src: string; w: number; h: number; alt: string; caption: string; low?: boolean }
 const pic = (file: string, w: number, h: number, alt: string, caption: string, low = false): Pic => ({ src: `/proto-img/${file}.webp`, w, h, alt, caption, low });
 export const pics = {
-  headshot: pic("noah-headshot", 1600, 2143, "Noah Airmet, with evening light on the mountain behind him", "November 2026"),
+  headshot: pic("noah-headshot", 1086, 1448, "Noah Airmet, with evening light on the mountain behind him", "November 2026"),
   wakesurf: pic("noah-wakesurf", 1601, 2400, "Noah wakesurfing on a reservoir below a snowy mountain", "Deer Creek, May 2026", true),
   sunrise: pic("timp-sunrise", 1800, 2400, "First light over the valley from high on a mountain trail", "Mount Timpanogos before sunrise, 19 July 2026"),
   meadow: pic("timp-meadow", 1800, 2400, "A stream running through a high meadow at dawn", "Mount Timpanogos, 19 July 2026"),
