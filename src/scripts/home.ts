@@ -1,5 +1,5 @@
-// Home page: live 3D Bayer-dithered aerial range orbit over the La Sal Mountains,
-// tag/orbit controls, and daily views chart in the pipeline row.
+// Home page: live 3D Bayer-dithered aerial range orbit over the La Sal Mountains
+// and daily views chart in the pipeline row.
 
 import { dailyViews, fmt } from "./figures";
 import "./run";
@@ -10,9 +10,6 @@ const frame = document.getElementById("hero-frame");
 const pinsEl = document.getElementById("pins");
 const titleEl = document.querySelector<HTMLElement>(".name");
 const navEl = document.getElementById("hero-nav");
-const capMeta = document.getElementById("cap-meta");
-const btnTags = document.getElementById("btn-tags");
-const btnOrbit = document.getElementById("btn-orbit");
 
 if (frame) {
   const boot = () =>
@@ -23,27 +20,9 @@ if (frame) {
           pinsEl,
           titleEl,
           navEl,
-          capMeta,
           reducedMotion: still.matches,
         }),
       )
-      .then((ctrl) => {
-        if (!ctrl) return;
-        if (btnOrbit) btnOrbit.setAttribute("aria-pressed", ctrl.state.orbit ? "true" : "false");
-        if (btnTags) btnTags.setAttribute("aria-pressed", ctrl.state.tags ? "true" : "false");
-
-        btnTags?.addEventListener("click", () => {
-          const next = !ctrl.state.tags;
-          ctrl.setTags(next);
-          btnTags.setAttribute("aria-pressed", next ? "true" : "false");
-        });
-
-        btnOrbit?.addEventListener("click", () => {
-          const next = !ctrl.state.orbit;
-          ctrl.setOrbit(next);
-          btnOrbit.setAttribute("aria-pressed", next ? "true" : "false");
-        });
-      })
       .catch(() => undefined);
 
   if (document.readyState === "complete") boot();

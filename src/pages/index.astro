@@ -1,10 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import Page from "../layouts/Page.astro";
 import "../styles/home.css";
 import { home, pics, prints } from "../data/content";
 import { eps } from "../scripts/figures";
-import { isoDate, longDate, site } from "../site";
+import { site } from "../site";
 
 const f = home.pipelineFacts;
 const num = (n: number) => n.toLocaleString("en-US");
@@ -13,7 +12,6 @@ const RUN_AT = 14;
 const runEp = eps[RUN_AT];
 const outside = [pics.waterski, pics.skiing, pics.goatsScree, pics.slot, pics.snowmobile];
 const strip = [prints.castleton, prints.burro, prints.bigBend];
-const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <Page here="home" bar={false}>
@@ -33,47 +31,28 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
     </div>
     <nav class="hero-nav" id="hero-nav" aria-label="Links">
       <a href="#work">Work</a>
-      <a href="/writing/">Writing</a>
       <a href={site.resume}>Résumé</a>
       <a href={`mailto:${site.email}`}>Email</a>
     </nav>
     <h1 class="name"><span>Noah</span> <span>Airmet</span></h1>
-    <div class="hero-foot">
-      <p class="hero-cap">
-        <span id="cap-title">The La Sal Mountains</span>
-        <span id="cap-meta" class="dim">315° NW · 43 km out</span>
-        <span class="dim">Drag to orbit</span>
-      </p>
-      <div class="hero-controls">
-        <button type="button" class="hero-toggle" id="btn-tags" aria-pressed="true">Tags</button>
-        <button type="button" class="hero-toggle" id="btn-orbit" aria-pressed="true">Orbit</button>
-      </div>
-    </div>
   </header>
 
   <main id="main">
     <section class="say">
       <div class="say-text">
-        <p class="kicker">Provo, Utah</p>
         <p class="statement">{home.statement}</p>
         {home.where && <p class="where">{home.where}</p>}
       </div>
-      <figure class="portrait-wrap">
-        <div class="window portrait">
-          <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
-        </div>
-        <figcaption class="portrait-cap">Noah Airmet · {pics.headshot.caption}</figcaption>
+      <figure class="window portrait">
+        <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
       </figure>
     </section>
 
     <section class="ledger-wrap" id="work" aria-labelledby="h-work">
-      <div class="section-head">
-        <h2 id="h-work" class="kicker">Selected work</h2>
-        <span class="section-note">2025 — 2026</span>
-      </div>
+      <h2 id="h-work" class="sr">Work</h2>
       <div class="ledger">
         {
-          rows.map((r, i) => {
+          rows.map((r) => {
             const head = (
               <>
                 <span class="r-name">{r.name}</span>
@@ -87,7 +66,7 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
             );
             if (!r.detail) return <div class="row row-flat"><div class="row-head">{head}<span class="r-x" /></div></div>;
             return (
-              <details class="row" name="work" open={i === 0}>
+              <details class="row" name="work">
                 <summary class="row-head">{head}<span class="r-x" aria-hidden="true" /></summary>
                 <div class="row-body">
                   {(r.detail === "simplicity" || r.detail === "fellowship") && (
@@ -199,31 +178,8 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
       </div>
     </section>
 
-    <section class="writing-band" id="writing" aria-labelledby="h-writing">
-      <div class="section-head">
-        <h2 id="h-writing" class="kicker">Writing</h2>
-        <span class="section-note">{notes.length} {notes.length === 1 ? "entry" : "entries"}</span>
-      </div>
-      <ol class="note-list">
-        {
-          notes.map((n) => (
-            <li>
-              <a href={`/writing/${n.id}/`}>
-                <span class="note-title">{n.data.title}</span>
-                <time class="note-date" datetime={isoDate(n.data.date)}>{longDate(n.data.date)}</time>
-                <span class="note-desc">{n.data.description}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
     <section class="outside" id="outside" aria-labelledby="h-out">
-      <div class="section-head">
-        <h2 id="h-out" class="kicker">Outside</h2>
-        <span class="section-note">Utah &amp; Wyoming</span>
-      </div>
+      <h2 id="h-out" class="sr">Outside</h2>
       <figure class="bleed">
         <div class="window">
           <img src={pics.tetonsPond.src} width={pics.tetonsPond.w} height={pics.tetonsPond.h} alt={pics.tetonsPond.alt} loading="lazy" decoding="async" />
@@ -243,7 +199,7 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
     </section>
 
     <section class="contact" id="contact" aria-labelledby="h-contact">
-      <h2 id="h-contact" class="kicker">Contact</h2>
+      <h2 id="h-contact" class="sr">Contact</h2>
       <p class="statement">{home.contact}</p>
       <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
       <ul class="links">
@@ -257,7 +213,7 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
 
   <footer class="end">
     <p class="end-meta">
-      <span>38.4385° N, 109.2292° W · La Sal Mountains, Utah</span>
+      <span>La Sal Mountains, Utah</span>
       <span><a href={site.lasal}>La Sal Institute</a> · Terrain: USGS 3DEP, © OpenStreetMap</span>
     </p>
   </footer>

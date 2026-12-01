@@ -56,7 +56,8 @@ test("the home page says who Noah is in real text, and how to reach him", () => 
   assert.match(home, /href="https:\/\/x\.com\/AirmetNoah"/);
   assert.match(home, /href="\/resume\/noah-airmet-resume\.pdf"/);
   assert.match(home, /href="mailto:noah\.airmet@icloud\.com"/);
-  assert.match(home, /href="\/writing\/professional-commitments\/"/);
+  assert.doesNotMatch(home, /class="writing-band"/);
+  assert.doesNotMatch(home, /class="hero-foot"/);
 });
 
 test("3D La Sal terrain assets and chosen photos are shipped", () => {

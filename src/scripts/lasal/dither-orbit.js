@@ -40,10 +40,6 @@ const rgb = (hex) => {
 const merc = (lat) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 const ease = (dt, k) => 1 - Math.exp(-dt * k);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const compass = (deg) => {
-  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-};
 
 function loadImage(src) {
   return new Promise((res, rej) => {
@@ -271,7 +267,6 @@ export async function mountDitherOrbit({
   pinsEl,
   titleEl,
   navEl,
-  capMeta,
   reducedMotion = false,
 }) {
   const T = await loadTerrain();
@@ -992,7 +987,6 @@ export async function mountDitherOrbit({
   }
 
   let shaded = false;
-  let lastMeta = "";
   function render() {
     placeCamera();
     if (setSun(O.th - (70 * Math.PI) / 180) || !shaded) {
@@ -1008,12 +1002,6 @@ export async function mountDitherOrbit({
     renderer.setRenderTarget(null);
     renderer.render(postScene, orth);
     updateLabels();
-    const deg = Math.round(((((O.th * 180) / Math.PI) % 360) + 360) % 360);
-    const meta = `${String(deg).padStart(3, "0")}° ${compass(deg)} · ${ORBIT.r} km out`;
-    if (capMeta && meta !== lastMeta) {
-      lastMeta = meta;
-      capMeta.textContent = meta;
-    }
   }
 
   // Calm orbital drag on the hero frame (never triggers native browser image drag)
