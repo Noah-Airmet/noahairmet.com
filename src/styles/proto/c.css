@@ -595,6 +595,334 @@ summary .r-x::after {
   font-size: 0.875rem;
 }
 
+/* ---- one episode: the signal and what was made of it --------------------
+   Sits across the whole of the podcast row, on the ledger's own columns: the
+   control and the names under the row's name, the values under the rest.
+   Slate-lavender is the signal and anything scored or cut from it; alpenglow
+   is kept for what was approved. */
+.prose:not(:has(> *)) {
+  display: none;
+}
+.row-body > .run {
+  --lav: #8d97b5;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 20px;
+  align-items: start;
+}
+.run-steps {
+  grid-column: 1 / 3;
+  justify-self: start;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r);
+  background: var(--sunk);
+}
+.run-steps button {
+  height: 36px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.run-steps button:hover {
+  color: var(--ink);
+}
+.run-steps button[aria-checked="true"] {
+  background: var(--raised);
+  color: var(--ink);
+}
+.run-steps button:focus-visible,
+.run-eps button:focus-visible {
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+/* name and value, side by side */
+.run-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.run-list div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.run-list dt {
+  color: var(--ink-2);
+}
+.run-list dd,
+.run-tip dd {
+  font-weight: 500;
+}
+/* whole numbers that change in place keep their width; clock times and
+   thousands don't, because this face's tabular set widens the colon and comma */
+.run-tally dd,
+.run-all dd {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.run-tally,
+.run-facts,
+.run-all {
+  grid-column: 3 / -1;
+}
+.run-ep,
+.run-all-name {
+  grid-column: 1 / 3;
+}
+.run-all-name {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.run-tally {
+  align-self: center;
+}
+.run-tally dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* each count arrives with its state; its place is kept */
+.run-tally div {
+  visibility: hidden;
+  opacity: 0;
+}
+.run.s1 .run-tally .at1,
+.run.s2 .run-tally .at2,
+.run.s3 .run-tally .at3 {
+  visibility: visible;
+  opacity: 1;
+}
+.sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--lav);
+}
+.sw-cut,
+.run:not(.s2) .sw-scored {
+  background: var(--lav);
+}
+.sw-approved {
+  background: var(--glow);
+  box-shadow: none;
+}
+.sw-passed {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* the figure */
+.run-plot {
+  grid-column: 1 / -1;
+  position: relative;
+  /* c-run.ts draws the figure this tall */
+  min-height: clamp(340px, 22vw, 420px);
+}
+.ridge {
+  overflow: visible;
+}
+.ridge .area {
+  fill: var(--lav);
+  opacity: 0.75;
+}
+.run.s1 .ridge .area {
+  opacity: 0.26;
+}
+.ridge .lane {
+  fill: var(--sunk);
+}
+.ridge .axis text {
+  fill: var(--ink-2);
+  font: 12px var(--sans);
+}
+.slice {
+  fill: var(--lav);
+  opacity: 0;
+}
+.m {
+  cursor: default;
+}
+/* its own ring: the column the moment stands in */
+.run .m:focus-visible {
+  outline: none;
+}
+.m .hit {
+  fill: transparent;
+}
+.m .block {
+  fill: var(--lav);
+  stroke: var(--lav);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.m .score {
+  fill: var(--ink);
+  font: 600 13px var(--sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  opacity: 0;
+}
+.run.s1 .slice,
+.run.s1 .m .block,
+.run.s1 .m .score {
+  opacity: 1;
+}
+/* cut: the ones left behind empty out */
+.run.s2 .slice.left {
+  opacity: 0;
+}
+.run.s2 .m.left .block {
+  fill: transparent;
+}
+.run.s2 .m.left .score {
+  fill: var(--ink-2);
+  font-weight: 400;
+}
+/* approved: the only warm thing in the figure */
+.run.s3 .slice.approved {
+  fill: var(--glow);
+}
+.run.s3 .m.approved .block {
+  fill: var(--glow);
+  stroke: var(--glow);
+}
+.run.s3 .slice.passed {
+  opacity: 0;
+}
+.run.s3 .m.passed .block {
+  fill: transparent;
+  stroke: var(--ink);
+}
+.m.on .hit,
+.m:focus-visible .hit {
+  fill: #f3e9e114;
+}
+.m:focus-visible .hit {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.run:not(.s1) .m {
+  pointer-events: none;
+}
+
+/* a moment's own numbers */
+.run-tip {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  z-index: 2;
+  min-width: 10.5em;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 10px 28px #12182266;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.run-tip dl {
+  display: grid;
+  gap: 4px;
+}
+.run-tip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.run-tip dt {
+  color: var(--ink-2);
+}
+.run-tip.bare .tip-state {
+  display: none;
+}
+
+/* every episode, as long as it ran */
+.run-eps {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 2px;
+  margin-top: -8px;
+}
+.run-eps button {
+  flex: var(--d, 1) 1 0;
+  min-width: 0;
+  height: 52px;
+  padding: 8px 4px;
+  border-radius: 10px;
+}
+.run-eps svg {
+  width: 100%;
+  height: 100%;
+}
+.run-eps path {
+  fill: var(--lav);
+  opacity: 0.42;
+}
+@media (hover: hover) {
+  .run-eps button:hover {
+    background: var(--sunk);
+  }
+  .run-eps button:hover path {
+    opacity: 0.8;
+  }
+}
+.run-eps button[aria-checked="true"] {
+  background: var(--raised);
+}
+.run-eps button[aria-checked="true"] path {
+  fill: var(--ink);
+  opacity: 1;
+}
+
+/* under it, the month: the day's numbers under the name, the bars under the rest */
+.row-body > .run ~ .chart {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto 1fr;
+  row-gap: 0;
+  margin-top: 16px;
+}
+.run ~ .chart .readout {
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+}
+.run ~ .chart .chart-host,
+.run ~ .chart figcaption {
+  grid-column: 3 / -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ridge .area,
+  .slice,
+  .m .block,
+  .m .score,
+  .run-tally div,
+  .sw {
+    transition:
+      fill 200ms var(--ease),
+      stroke 200ms var(--ease),
+      opacity 200ms var(--ease),
+      background-color 200ms var(--ease),
+      visibility 200ms;
+  }
+  .run-plot.moving .area {
+    transition: none;
+  }
+}
+
 /* ---- outside ----------------------------------------------------------- */
 .bleed img {
   width: 100%;
@@ -705,6 +1033,28 @@ summary .r-x::after {
     grid-template-columns: max-content minmax(0, 1fr);
     column-gap: 20px;
   }
+  .run > *,
+  .run ~ .chart .readout,
+  .run ~ .chart .chart-host,
+  .run ~ .chart figcaption {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .row-body > .run ~ .chart {
+    grid-template-rows: none;
+  }
+  .run ~ .chart .readout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .run-tally {
+    margin-top: -8px;
+  }
+  .run-facts,
+  .run-all {
+    margin-top: -14px;
+  }
   .counts dd {
     grid-column: 1;
   }
@@ -793,6 +1143,30 @@ summary .r-x::after {
   }
   .row-body {
     padding-top: 12px;
+  }
+  .run-steps {
+    justify-self: stretch;
+  }
+  .run-steps button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+  .run-plot {
+    min-height: 232px;
+  }
+  .run-list {
+    column-gap: 20px;
+  }
+  /* the episodes run off the side and snap as they're pulled along */
+  .run-eps {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .run-eps button {
+    flex: 0 0 56px;
+    scroll-snap-align: start;
   }
   .page {
     --zoom: 140%;

@@ -48,15 +48,15 @@ const first = asks[0];
           <p data-para>
             A pipeline I built for a podcast transcribes each episode,
             {" "}<a class="claim" href="#rc-signal" role="button" data-rc="signal" aria-controls="win" aria-pressed="false">ranks the moments worth cutting from audience data</a>{" "}
-            (the timestamps people type in comments, the most-liked comments and the platform’s most-replayed graph) and renders
+            (the timestamps people type in comments, and the platform’s most-replayed graph) and renders
             them into a review page where approving one schedules it.
           </p>
           <p data-para>
             The channel it feeds started from nothing on 30 October and
             {" "}<a class="claim" href="#rc-views" role="button" data-rc="views" aria-controls="win" aria-pressed="false">passed 100,000 views in its first month</a>.
-            {" "}<a class="claim" href="#rc-funnel" role="button" data-rc="funnel" aria-controls="win" aria-pressed="false">A person approved every upload first</a>,
+            {" "}<a class="claim" href="#rc-funnel" role="button" data-rc="funnel" aria-controls="win" aria-pressed="false">Every upload was approved from that page first</a>,
             and
-            {" "}<a class="claim" href="#rc-dip" role="button" data-rc="dip" aria-controls="win" aria-pressed="false">from 14 to 19 November nobody was approving, so nothing went out</a>.
+            {" "}<a class="claim" href="#rc-dip" role="button" data-rc="dip" aria-controls="win" aria-pressed="false">nothing got approved from 5 to 17 November, so views fell off from the 14th to the 19th</a>.
           </p>
           <p data-para>
             I then adapted it for a nonprofit whose channel had gone about two months without an upload. With their staff
@@ -196,7 +196,7 @@ const first = asks[0];
         <figure class="rc" id="rc-funnel" data-rc="funnel" hidden>
           <div class="rc-fig pad">
             <div class="chart">
-              <svg class="fig fig-units" viewBox={`0 0 ${gridW} ${gridH}`} role="img" aria-label={`${f.scored} moments scored: ${f.approved} approved by a person, ${f.passed} turned down, ${left} never cut.`}>
+              <svg class="fig fig-units" viewBox={`0 0 ${gridW} ${gridH}`} role="img" aria-label={`${f.scored} moments scored: ${f.approved} approved, ${f.passed} turned down, ${left} never cut.`}>
                 {fates.map((fate, i) => (
                   <rect class={`u ${fate}`} x={(i % COLS) * (CELL + GAP)} y={Math.floor(i / COLS) * (CELL + GAP)} width={CELL} height={CELL} rx="4" />
                 ))}
@@ -212,7 +212,7 @@ const first = asks[0];
           <figcaption class="rc-src">Review records, {f.episodes} episodes, read {f.read}</figcaption>
         </figure>
 
-        <!-- 4. the week nobody approved -->
+        <!-- 4. the week the queue ran dry -->
         <figure class="rc" id="rc-dip" data-rc="dip" hidden>
           <div class="rc-fig pad">
             <dl class="kv lead">

@@ -105,7 +105,7 @@ const goats = pics.goats;
           class="units"
           id="units"
           role="img"
-          aria-label={`${f.scored} moments scored across ${f.episodes} episodes, six an episode: ${f.approved} approved by a person, ${f.passed} turned down, ${notCut} scored and not cut.`}
+          aria-label={`${f.scored} moments scored across ${f.episodes} episodes, six an episode: ${f.approved} approved, ${f.passed} turned down, ${notCut} scored and not cut.`}
         >
           {columns.map((col, i) => <div class:list={["col", { on: i === START }]} data-ep={i}>{col.map((k) => <i class={`u ${k}`} />)}</div>)}
         </div>

@@ -159,7 +159,7 @@ function start(win: HTMLElement) {
     thinAxis(chart.svg as SVGSVGElement);
   }
 
-  /* ---- the week nobody approved ---------------------------------------------------- */
+  /* ---- the week the queue ran dry ---------------------------------------------------- */
   const DIP = ["2026-11-14", "2026-11-19"];
   function drawDip() {
     const host = $("#dip-chart");

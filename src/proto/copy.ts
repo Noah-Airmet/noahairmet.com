@@ -39,11 +39,12 @@ export const kinds = ["Pipelines", "Research tools", "Security"] as const;
    content is shown. Numbers: src/proto/data/*.json (YouTube Analytics API and
    the pipeline's own records, read 2026-11-30). */
 export const pipeline = {
-  what: "A pipeline I built for a podcast transcribes each episode, ranks the moments worth cutting from audience data (the timestamps people type in comments, the most-liked comments and the platform's most-replayed graph) and renders them into a review page where approving one schedules it.",
-  result: "The channel it feeds started from nothing on 30 October and passed 100,000 views in its first month. A person approved every upload first.",
+  what: "A pipeline I built for a podcast transcribes each episode, ranks the moments worth cutting from audience data (the timestamps people type in comments and the platform's most-replayed graph) and renders them into a review page where approving one schedules it.",
+  result: "The channel it feeds started from nothing on 30 October and passed 100,000 views in its first month.",
   second: "I then adapted it for a nonprofit whose channel had gone about two months without an upload. With their staff approving, they had 23 uploads in three weeks and daily views up more than 6x.",
   // the honest part of the chart
-  dip: "14 to 19 November: nobody was approving, so nothing went out.",
+  // the review records show no decisions from 5 to 17 Nov; views fell 14 to 19 Nov
+  dip: "Nothing got approved from Nov 5 to 17, so the queue ran dry.",
   facts: {
     start: "2026-10-30",
     views: 104_724, // channel total, read 30 Nov 2026
@@ -56,8 +57,8 @@ export const pipeline = {
     comments: 3_687,
     scored: 156, // moments the model scored
     cut: 69, // rendered for review
-    approved: 56, // approved by a person
-    passed: 13, // turned down by a person
+    approved: 56, // approved on the review page (the records show most decisions were made by an agent manager, not a person)
+    passed: 13, // turned down on the review page
     machineMinutes: { download: 48, transcribe: 23, pick: 25, render: 76 },
     secondUploads: 23,
     secondWeeks: 3,
@@ -136,7 +137,7 @@ export const contact = {
 export interface Pic { src: string; w: number; h: number; alt: string; caption: string; low?: boolean }
 const pic = (file: string, w: number, h: number, alt: string, caption: string, low = false): Pic => ({ src: `/proto-img/${file}.webp`, w, h, alt, caption, low });
 export const pics = {
-  headshot: pic("noah-headshot", 766, 1026, "Noah Airmet, with evening light on the mountain behind him", "November 2026", true),
+  headshot: pic("noah-headshot", 1600, 2143, "Noah Airmet, with evening light on the mountain behind him", "November 2026"),
   wakesurf: pic("noah-wakesurf", 1601, 2400, "Noah wakesurfing on a reservoir below a snowy mountain", "Deer Creek, May 2026", true),
   sunrise: pic("timp-sunrise", 1800, 2400, "First light over the valley from high on a mountain trail", "Mount Timpanogos before sunrise, 19 July 2026"),
   meadow: pic("timp-meadow", 1800, 2400, "A stream running through a high meadow at dawn", "Mount Timpanogos, 19 July 2026"),
@@ -159,4 +160,64 @@ export const prints = {
   bigBend: pic("lasal-05-colorado-big-bend-midday", 2400, 1350, "A print of a green river between sandstone walls", "The Colorado at Big Bend"),
   castleton: pic("lasal-06-castleton-tower-alpenglow", 2400, 1350, "A print of a sandstone tower lit orange at dusk", "Castleton Tower from Castle Valley"),
   castletonTall: pic("lasal-06-castleton-tower-alpenglow-tall", 900, 1951, "A print of a sandstone tower lit orange at dusk", "Castleton Tower from Castle Valley"),
+};
+
+/* ---- Prototype C's words ----------------------------------------------------------
+   Rewritten 2026-12-01 against ~/development/writing/style-guide.md and the
+   voice samples, and scored with Pangram. Edit here; c.astro only lays it out.
+   One row per organization. `detail` picks the figure the row opens to. */
+export interface OutRow { name: string; kind: string; role: string; since: string; n: string; of: string; href?: string; link?: string; detail: string; body: string[]; pairs?: { k: string; v: string }[] }
+export const out = {
+  statement: "Right now I'm doing AI deployment, security and pipeline engineering type stuff for a few small organizations at once, on top of a day job in application security and school at BYU.",
+  where: "",
+  rows: [
+    {
+      name: "Simplicity Group", kind: "Day job", role: "Junior developer", since: "Since May 2025", n: "About 800", of: "pull requests audited",
+      href: "https://www.simplicitygroup.com/", link: "simplicitygroup.com", detail: "simplicity",
+      body: [
+        "My day job, at an insurance technology company. I spent a lot of this year checking six months of our merged pull requests (about 800) and the CI/CD and Jira records against our own policies for SOC 2, and then built the data agreement inventory for our 61 highest-risk vendors. I drafted the updates to our AI use policy too.",
+      ],
+      pairs: [
+        { k: "vendors in the data agreement inventory", v: "61" },
+        { k: "documents reviewed for it", v: "592" },
+        { k: "AI screening questions added to vendor intake", v: "8" },
+      ],
+    },
+    {
+      name: "A podcast", kind: "Contract", role: "Clip pipeline", since: "Since Oct 2026", n: "104,724", of: "views in the first month", detail: "podcast",
+      body: [
+        "I built the pipeline that runs a podcast's clip channel. It transcribes each episode, picks moments from comment timestamps and YouTube's most-replayed graph, and renders them into a review page where approving one schedules the post. The channel started from nothing on Oct 30 and was past 100,000 views a month later.",
+      ],
+    },
+    {
+      name: "@transfigurism", kind: "Fellowship", role: "Lead Technical Fellow", since: "Since Nov 2026", n: "23", of: "uploads in three weeks, after two months of none",
+      href: "https://x.com/transfigurism", detail: "fellowship",
+      body: [
+        "Lead Technical Fellow since Nov 2. They hadn't uploaded to YouTube since early September, so I adapted the clip pipeline for them with staff approving in the site's admin and they had 23 uploads three weeks later (daily views are up more than 6x). The research assistant on their site is mine too, it answers from about 28,000 reference pages with a citation on every claim and costs around $0.003 an answer.",
+      ],
+      pairs: [
+        { k: "uploads, Sep 7 to Nov 1", v: "0" },
+        { k: "uploads in the three weeks after", v: "23" },
+        { k: "reference pages the assistant cites from", v: "28,000" },
+        { k: "an answer, about", v: "$0.003" },
+      ],
+    },
+    {
+      name: "La Sal Institute", kind: "My nonprofit", role: "Founder", since: "Since Nov 2026", n: "8", of: "prints of the range, drawn from elevation data",
+      href: "https://lasalinstitute.org", link: "lasalinstitute.org", detail: "lasal",
+      body: [
+        "A Utah nonprofit I started in November to build free research tools and digital editions that cite the page. The prints are part of it too, they're drawn from the range's real elevation data (the wallpapers are free on the site).",
+      ],
+    },
+    {
+      name: "Two research libraries", kind: "My own", role: "Page-cited AI search", since: "", n: "10,000", of: "volumes searchable to the page", detail: "library",
+      body: [
+        "I got tired of AI being fluent and wrong about its sources, so I made about 10,000 scholarly volumes searchable from ChatGPT or Claude with every answer linked to the exact page it cites. I did the same thing with 13,898 AI safety papers and reports, which is what the questions here are running against.",
+      ],
+    },
+    { name: "BYU", kind: "School", role: "B.S. Cybersecurity", since: "", n: "2028", of: "graduating in April", href: "https://www.byu.edu/", detail: "", body: [] },
+  ] as OutRow[],
+  chart: { dip: "Nothing got approved from Nov 5 to 17, so the queue ran dry.", total: "104,724 views in all, YouTube Analytics API, read 30 Nov 2026" },
+  asksSource: "13,898 AI safety papers and reports",
+  contact: "If your team is doing something by hand every week that feels like it shouldn't be, email me a few sentences about it and I'll tell you what I'd automate first (and what I'd leave alone).",
 };

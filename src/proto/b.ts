@@ -125,7 +125,7 @@ function draw() {
 
   const root = svg("svg", {
     class: "ridge", width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "group",
-    "aria-label": `Episode ${at + 1} of ${eps.length}, ${Math.round(ep.dur / 60)} minutes: where ${ep.stamped} comment timestamps fell, the ${ep.cands.length} moments scored from it, and the ${approved} a person approved.`,
+    "aria-label": `Episode ${at + 1} of ${eps.length}, ${Math.round(ep.dur / 60)} minutes: where ${ep.stamped} comment timestamps fell, the ${ep.cands.length} moments scored from it, and the ${approved} that were approved.`,
   });
   clip = svg("path", { d });
   root.append(svg("defs", {}, [svg("clipPath", { id: "b-ridge" }, [clip])]));
@@ -330,7 +330,7 @@ const daily = channel.daily as Day[];
 const days = $("#days");
 const scrub = $("#scrub");
 const dip = $("#dip");
-// 14 to 19 November: nobody was approving
+// 14 to 19 November: the queue had run dry
 const DIP: [string, string] = ["2026-11-14", "2026-11-19"];
 
 let dayAt = daily.length - 1;

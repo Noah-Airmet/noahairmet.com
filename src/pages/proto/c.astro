@@ -4,8 +4,9 @@
 // the sky; the pitch is a statement and a ledger whose rows open in place.
 import Proto from "../../layouts/Proto.astro";
 import "../../styles/proto/c.css";
-import { person, statements, where, places, pipeline, research, security, lasal, contact, pics, prints } from "../../proto/copy";
+import { person, out, pipeline, research, lasal, pics, prints } from "../../proto/copy";
 import type { Pic } from "../../proto/copy";
+import { eps } from "../../proto/figures";
 
 interface View { key: string; pic: Pic; tall?: Pic; title: string; credit: string; ink: "dark" | "light"; name: "top" | "bottom" }
 const views: View[] = [
@@ -17,9 +18,10 @@ const views: View[] = [
 
 const f = pipeline.facts;
 const num = (n: number) => n.toLocaleString("en-US");
-// which row carries which detail
-const detail = ["simplicity", "podcast", "publisher", "fellowship", "lasal", ""];
-const rows = places.map((p, i) => ({ ...p, detail: detail[i] }));
+const rows = out.rows;
+// the episode the podcast row's instrument opens on; c-run.ts reads it from the markup
+const RUN_AT = 14;
+const runEp = eps[RUN_AT];
 const outside = [pics.meadow, pics.tetons, pics.wakesurf];
 const strip = [prints.castleton, prints.burro, prints.bigBend];
 const asks = research.asks;
@@ -69,8 +71,8 @@ const asks = research.asks;
   <main id="main">
     <section class="say">
       <div class="say-text">
-        <p class="statement">{statements.data}</p>
-        <p class="where">{where}</p>
+        <p class="statement">{out.statement}</p>
+        {out.where && <p class="where">{out.where}</p>}
       </div>
       <figure class="window portrait">
         <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
@@ -87,7 +89,7 @@ const asks = research.asks;
               <span class="r-kind">{r.kind}</span>
               <span class="r-role">
                 {r.role}
-                {r.kind !== "School" && <span class="dim">{r.since}</span>}
+                {r.since && <span class="dim">{r.since}</span>}
               </span>
               <span class="r-n">{r.n}</span>
               <span class="r-of">{r.of}</span>
@@ -101,15 +103,14 @@ const asks = research.asks;
                 {r.detail === "simplicity" && (
                   <>
                     <div class="prose">
-                      <p>{security.day}</p>
-                      <p>{security.policy}</p>
-                      <p><a href={r.href}>simplicitygroup.com</a></p>
+                      {r.body.map((t) => <p>{t}</p>)}
+                      <p><a href={r.href}>{r.link}</a></p>
                     </div>
                     <dl class="counts">
-                      {security.ledger.slice(1).map((c) => (
+                      {r.pairs?.map((c) => (
                         <div>
-                          <dt>{c.what}</dt>
-                          <dd>{c.n}</dd>
+                          <dt>{c.k}</dt>
+                          <dd>{c.v}</dd>
                         </div>
                       ))}
                     </dl>
@@ -118,12 +119,46 @@ const asks = research.asks;
                 {r.detail === "podcast" && (
                   <>
                     <div class="prose">
-                      <p>{pipeline.what}</p>
-                      <p>{pipeline.result}</p>
-                      <dl class="pairs">
-                        <div><dt>Moments scored</dt><dd>{f.scored}</dd></div>
-                        <div><dt>Cut for review</dt><dd>{f.cut}</dd></div>
-                        <div><dt>Approved by a person</dt><dd>{f.approved}</dd></div>
+                      {r.body.map((t) => <p>{t}</p>)}
+                    </div>
+                    <div class="run s1 s2 s3" id="run" data-start={RUN_AT}>
+                      <div class="run-steps" id="run-steps" role="radiogroup" aria-label="Stage">
+                        {["Signal", "Scored", "Cut", "Approved"].map((t, i) => (
+                          <button type="button" role="radio" aria-checked={i === 3 ? "true" : "false"} tabindex={i === 3 ? 0 : -1} data-step={i}>{t}</button>
+                        ))}
+                      </div>
+                      <dl class="run-list run-tally" id="run-tally">
+                        <div class="at1"><dt><i class="sw sw-scored" />Scored</dt><dd data-k="scored">{runEp.cands.length}</dd></div>
+                        <div class="at2"><dt><i class="sw sw-cut" />Cut</dt><dd data-k="cut">{runEp.cands.filter((c) => c.cut).length}</dd></div>
+                        <div class="at3"><dt><i class="sw sw-approved" />Approved</dt><dd data-k="approved">{runEp.cands.filter((c) => c.cut && c.review === "approved").length}</dd></div>
+                        <div class="at3"><dt><i class="sw sw-passed" />Turned down</dt><dd data-k="passed">{runEp.cands.filter((c) => c.cut && c.review !== "approved").length}</dd></div>
+                      </dl>
+                      <div class="run-plot" id="run-plot">
+                        <div class="run-tip" id="run-tip" hidden>
+                          <dl>
+                            <div><dt>Score</dt><dd data-k="score" /></div>
+                            <div><dt>Starts</dt><dd data-k="starts" /></div>
+                            <div><dt>Length</dt><dd data-k="length" /></div>
+                            <div class="tip-state"><dt>State</dt><dd data-k="state" /></div>
+                          </dl>
+                        </div>
+                      </div>
+                      <dl class="run-list run-ep" id="run-ep">
+                        <div><dt>Episode</dt><dd data-k="episode">{RUN_AT + 1} of {eps.length}</dd></div>
+                      </dl>
+                      <dl class="run-list run-facts" id="run-facts">
+                        <div><dt>Length</dt><dd data-k="length">{Math.round(runEp.dur / 60)} min</dd></div>
+                        <div><dt>Comments</dt><dd data-k="comments">{num(runEp.comments)}</dd></div>
+                        <div><dt>Timestamps in comments</dt><dd data-k="stamped">{num(runEp.stamped)}</dd></div>
+                        <div><dt>Words</dt><dd data-k="words">{num(runEp.words)}</dd></div>
+                      </dl>
+                      <div class="run-eps" id="run-eps" role="radiogroup" aria-label="Episode" />
+                      <p class="run-all-name" id="run-all-name">All {f.episodes} episodes</p>
+                      <dl class="run-list run-all" aria-labelledby="run-all-name">
+                        <div><dt>Scored</dt><dd>{f.scored}</dd></div>
+                        <div><dt>Cut</dt><dd>{f.cut}</dd></div>
+                        <div><dt>Approved</dt><dd>{f.approved}</dd></div>
+                        <div><dt>Turned down</dt><dd>{f.passed}</dd></div>
                       </dl>
                     </div>
                     <figure class="chart">
@@ -134,28 +169,47 @@ const asks = research.asks;
                       </dl>
                       <div id="daily" class="chart-host" />
                       <figcaption>
-                        <span>{pipeline.dip}</span>
-                        <span class="dim">{num(f.views)} views in all, {f.source}, read {f.read}</span>
+                        <span>{out.chart.dip}</span>
+                        <span class="dim">{out.chart.total}</span>
                       </figcaption>
-                    </figure>
-                  </>
-                )}
-                {r.detail === "publisher" && (
-                  <>
-                    <div class="prose">
-                      <p>{pipeline.second}</p>
-                      <p>{security.small}</p>
-                    </div>
-                    <figure class="wanted">
-                      <p>Screenshot wanted: their analytics, 1 to 22 Nov</p>
                     </figure>
                   </>
                 )}
                 {r.detail === "fellowship" && (
                   <>
                     <div class="prose">
-                      <p>{research.why}</p>
-                      <p>{research.assistant}</p>
+                      {r.body.map((t) => <p>{t}</p>)}
+                    </div>
+                    <dl class="counts">
+                      {r.pairs?.map((c) => (
+                        <div>
+                          <dt>{c.k}</dt>
+                          <dd>{c.v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                {r.detail === "lasal" && (
+                  <>
+                    <div class="prose">
+                      {r.body.map((t) => <p>{t}</p>)}
+                      <p><a href={r.href}>{r.link}</a></p>
+                    </div>
+                    <div class="strip">
+                      {strip.map((p) => (
+                        <figure>
+                          <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
+                          <figcaption>{p.caption}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {r.detail === "library" && (
+                  <>
+                    <div class="prose">
+                      {r.body.map((t) => <p>{t}</p>)}
                       <div class="asks" role="group" aria-label="Questions">
                         {asks.map((a, j) => (
                           <button type="button" class="ask" data-ask={j} aria-pressed={j === 0 ? "true" : "false"}>{a.ask}</button>
@@ -174,27 +228,9 @@ const asks = research.asks;
                       </a>
                       <figcaption>
                         <span id="cite-source">{asks[0].source}</span>
-                        <span class="dim">{research.asksSource}</span>
+                        <span class="dim">{out.asksSource}</span>
                       </figcaption>
                     </figure>
-                  </>
-                )}
-                {r.detail === "lasal" && (
-                  <>
-                    <div class="prose">
-                      <p>{lasal.what}</p>
-                      <p>{research.library}</p>
-                      <p>{lasal.prints}</p>
-                      <p><a href={lasal.href}>lasalinstitute.org</a></p>
-                    </div>
-                    <div class="strip">
-                      {strip.map((p) => (
-                        <figure>
-                          <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
-                          <figcaption>{p.caption}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
                   </>
                 )}
               </div>
@@ -224,7 +260,7 @@ const asks = research.asks;
 
     <section class="contact" aria-labelledby="h-contact">
       <h2 id="h-contact" class="sr">Contact</h2>
-      <p class="statement">{contact.line}</p>
+      <p class="statement">{out.contact}</p>
       <p class="mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
       <ul class="links">
         <li><a href={person.resume}>Résumé</a></li>

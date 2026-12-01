@@ -1,9 +1,11 @@
 // Prototype C: the hero's picture picker, the daily chart in the podcast row,
-// and the cited page in the fellowship row. Everything dynamic is set through
+// and the cited page in the fellowship row. The podcast row's instrument (one
+// episode's signal and its moments) is in c-run.ts. Everything dynamic is set through
 // the CSSOM (no style attributes), so the page passes the site's CSP.
 
 import { dailyViews, fmt } from "./figures";
 import { research } from "./copy";
+import "./c-run";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
