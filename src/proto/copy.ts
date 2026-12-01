@@ -116,7 +116,7 @@ export const places = [
 
 /* ---- La Sal Institute ---------------------------------------------------------- */
 export const lasal = {
-  what: "La Sal Institute is a Utah nonprofit I started in November 2026. It builds free public research tools and page-cited digital editions, and works out open, AI-assisted research methods that small teams can use.",
+  what: "La Sal Institute is a Utah nonprofit I co-founded in November 2026 to give young builders access to AI tools.",
   prints: "Its prints of the La Sal range are drawn from the mountains' real elevation data.",
   href: "https://lasalinstitute.org",
 };
@@ -200,9 +200,11 @@ export const out = {
     },
     {
       name: "@transfigurism", kind: "Fellowship", role: "Lead Technical Fellow", since: "Since Nov 2026",
-      what: "I set up the clip pipeline for their YouTube channel and built the research assistant on their site.",
+      what: "A public think tank working on AI, the future, and policy. I'm its first fellow, and I own its technical direction and the systems that run it.",
       href: "https://x.com/transfigurism", link: "x.com/transfigurism", detail: "fellowship",
-      body: [],
+      body: [
+        "So far that has meant automating their publishing with the marketing manager, building the research assistant on their site, and setting the technical standards and tooling that later fellows and volunteer engineers build on (including how the organization uses AI in its own operations).",
+      ],
       pairs: [
         { k: "uploads in the first three weeks", v: "23" },
         { k: "web pages the assistant indexes", v: "2,700+" },
@@ -211,8 +213,8 @@ export const out = {
       ],
     },
     {
-      name: "La Sal Institute", kind: "My nonprofit", role: "Founder", since: "Since Nov 2026",
-      what: "A Utah nonprofit I started to build free public research tools and digital editions that cite the exact page.",
+      name: "La Sal Institute", kind: "Nonprofit", role: "Co-founder", since: "Since Nov 2026",
+      what: "A Utah nonprofit I co-founded to give young builders access to AI tools.",
       href: "https://lasalinstitute.org", link: "lasalinstitute.org", detail: "lasal",
       body: [
         "The woodblock-style prints of the La Sal mountains on this site are the institute's (drawn from the range's real elevation data), and the wallpapers are free on lasalinstitute.org.",
