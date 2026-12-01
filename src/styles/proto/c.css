@@ -91,11 +91,11 @@
 .view-night img {
   object-position: 50% 0;
 }
-.view-sunrise img {
-  object-position: 50% 14%;
-}
 .view-tetons img {
-  object-position: 50% 24%;
+  object-position: 50% 64%;
+}
+.view-timp img {
+  object-position: 50% 0;
 }
 
 .name {
@@ -588,7 +588,7 @@ summary .r-x::after {
   aspect-ratio: 16 / 9;
 }
 .strip figcaption,
-.trio figcaption,
+.five figcaption,
 .bleed figcaption {
   margin-top: 10px;
   color: var(--ink-2);
@@ -929,19 +929,19 @@ summary .r-x::after {
   height: auto;
   aspect-ratio: 2 / 1;
   object-fit: cover;
-  object-position: 50% 40%;
+  object-position: 50% 78%;
 }
 .bleed figcaption {
   padding: 0 var(--gutter);
 }
-.trio {
+.five {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px 16px;
   max-width: calc(1848px + 2 * var(--gutter));
   padding: clamp(40px, 5vw, 72px) var(--gutter) 0;
 }
-.trio .window {
+.five .window {
   aspect-ratio: 3 / 4;
 }
 
@@ -991,6 +991,15 @@ summary .r-x::after {
 
 /* ---- narrow ------------------------------------------------------------ */
 @media (max-width: 1000px) {
+  .five {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .five figure {
+    grid-column: span 2;
+  }
+  .five figure:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
   .row-head {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr) minmax(0, 1.6fr) minmax(0, 2.4fr) 14px;
   }
@@ -1085,11 +1094,11 @@ summary .r-x::after {
   .view-night img {
     object-position: 60% 0;
   }
-  .view-sunrise img {
-    object-position: 72% 50%;
-  }
   .view-tetons img {
-    object-position: 63% 50%;
+    object-position: 56% 50%;
+  }
+  .view-timp img {
+    object-position: 30% 50%;
   }
 
   .say {
@@ -1181,14 +1190,18 @@ summary .r-x::after {
   .bleed img {
     aspect-ratio: 4 / 3;
   }
-  .trio {
+  .five {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 12px;
   }
-  .trio figure:first-child {
+  .five figure,
+  .five figure:nth-child(-n + 2) {
+    grid-column: auto;
+  }
+  .five figure:first-child {
     grid-column: 1 / -1;
   }
-  .trio figure:first-child .window {
+  .five figure:first-child .window {
     aspect-ratio: 4 / 5;
   }
   .end img {

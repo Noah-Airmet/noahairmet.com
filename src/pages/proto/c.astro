@@ -12,8 +12,8 @@ interface View { key: string; pic: Pic; tall?: Pic; title: string; credit: strin
 const views: View[] = [
   { key: "arches", pic: prints.arches, tall: prints.archesTall, title: prints.arches.caption, credit: "La Sal Institute", ink: "dark", name: "top" },
   { key: "night", pic: prints.night, title: prints.night.caption, credit: "La Sal Institute", ink: "light", name: "bottom" },
-  { key: "sunrise", pic: pics.sunrise, title: pics.sunrise.caption, credit: "", ink: "light", name: "bottom" },
-  { key: "tetons", pic: pics.tetonsWide, title: pics.tetonsWide.caption, credit: "", ink: "dark", name: "top" },
+  { key: "tetons", pic: pics.tetonsGlow, title: pics.tetonsGlow.caption, credit: "", ink: "dark", name: "top" },
+  { key: "timp", pic: pics.goatsLupine, title: pics.goatsLupine.caption, credit: "", ink: "light", name: "top" },
 ];
 
 const f = pipeline.facts;
@@ -22,7 +22,7 @@ const rows = out.rows;
 // the episode the podcast row's instrument opens on; c-run.ts reads it from the markup
 const RUN_AT = 14;
 const runEp = eps[RUN_AT];
-const outside = [pics.meadow, pics.tetons, pics.wakesurf];
+const outside = [pics.waterski, pics.skiing, pics.goatsScree, pics.slot, pics.snowmobile];
 const strip = [prints.castleton, prints.burro, prints.bigBend];
 const asks = research.asks;
 ---
@@ -243,10 +243,10 @@ const asks = research.asks;
     <section class="outside" aria-labelledby="h-out">
       <h2 id="h-out" class="sr">Outside</h2>
       <figure class="bleed">
-        <img src={pics.goats.src} width={pics.goats.w} height={pics.goats.h} alt={pics.goats.alt} loading="lazy" decoding="async" />
-        <figcaption>{pics.goats.caption}</figcaption>
+        <img src={pics.tetonsPond.src} width={pics.tetonsPond.w} height={pics.tetonsPond.h} alt={pics.tetonsPond.alt} loading="lazy" decoding="async" />
+        <figcaption>{pics.tetonsPond.caption}</figcaption>
       </figure>
-      <div class="trio">
+      <div class="five">
         {
           outside.map((p) => (
             <figure>
