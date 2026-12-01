@@ -305,20 +305,12 @@ summary.row-head:hover {
 .r-role .dim {
   font-weight: 400;
 }
-.r-n {
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  text-align: right;
-  white-space: nowrap;
-}
-.r-of {
-  color: var(--ink-2);
+/* what I do there, in a sentence */
+.r-what {
+  grid-column: 4 / 6;
   font-size: 0.9375rem;
-  line-height: 1.4;
-  text-wrap: balance;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 /* open and shut: a plus that loses its upright */
 .r-x {
@@ -415,33 +407,29 @@ summary .r-x::after {
   font-weight: 500;
 }
 
-/* amounts of work: the numbers carry on down the row's own number column */
+/* amounts of work, kept quiet: a short list under the sentence above it */
 .row-body > .counts {
-  grid-column: 3 / 6;
+  grid-column: 4 / 6;
   display: grid;
-  grid-template-columns: subgrid;
+  grid-template-columns: max-content minmax(0, 1fr);
   grid-auto-flow: dense;
-  row-gap: 18px;
+  gap: 8px 16px;
   align-items: baseline;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 .counts div {
   display: contents;
 }
 .counts dd {
-  grid-column: 2;
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  grid-column: 1;
+  font-weight: 500;
   text-align: right;
   white-space: nowrap;
 }
 .counts dt {
-  grid-column: 3;
+  grid-column: 2;
   color: var(--ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.4;
 }
 
 /* views a day */
@@ -1014,12 +1002,8 @@ summary .r-x::after {
   .r-name {
     grid-row: 1 / span 2;
   }
-  .r-n {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-  .r-of {
-    grid-column: 4;
+  .r-what {
+    grid-column: 3 / 5;
     grid-row: 1 / span 2;
   }
   .r-x {
@@ -1130,22 +1114,10 @@ summary .r-x::after {
     grid-column: 2 / 4;
     grid-row: 2;
   }
-  .r-n {
-    grid-column: 1;
+  .r-what {
+    grid-column: 1 / 3;
     grid-row: 3;
-    margin-top: 8px;
-    text-align: left;
-  }
-  .r-of {
-    grid-column: 2 / 4;
-    grid-row: 3;
-  }
-  .row-body > .counts {
-    grid-template-columns: 7.25rem minmax(0, 1fr);
-    column-gap: 12px;
-  }
-  .counts dd {
-    text-align: left;
+    margin-top: 10px;
   }
   .row[open] > summary::before {
     display: none;

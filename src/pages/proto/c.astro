@@ -91,8 +91,7 @@ const asks = research.asks;
                 {r.role}
                 {r.since && <span class="dim">{r.since}</span>}
               </span>
-              <span class="r-n">{r.n}</span>
-              <span class="r-of">{r.of}</span>
+              <span class="r-what">{r.what}</span>
             </>
           );
           if (!r.detail) return <div class="row row-flat"><div class="row-head">{head}<span class="r-x" /></div></div>;
@@ -179,6 +178,7 @@ const asks = research.asks;
                   <>
                     <div class="prose">
                       {r.body.map((t) => <p>{t}</p>)}
+                      <p><a href={r.href}>{r.link}</a></p>
                     </div>
                     <dl class="counts">
                       {r.pairs?.map((c) => (
