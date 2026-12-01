@@ -13,9 +13,9 @@ const EX = 2;
 const G = 64;
 const PXT = 2.5;
 const TILT = 0.12;
-const YAW_MAX = 1.1;
-const PITCH_MIN = -0.18;
-const PITCH_MAX = 0.28;
+const YAW_MAX = 0.42;
+const PITCH_MIN = -0.09;
+const PITCH_MAX = 0.13;
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const U = (v) => ({ value: v });
@@ -289,7 +289,7 @@ const LAND_FRAG = /* glsl */ `
 
 const SKY = {
   vert: /* glsl */ `varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
-  frag: /* glsl */ `precision highp float; uniform vec3 uSky[4], uBand; uniform float uHorizon, uStars, uToSun, uYaw, uPitch; uniform vec2 uRes; varying vec2 vUv;
+  frag: /* glsl */ `precision highp float; uniform vec3 uSky[4], uBand; uniform float uHorizon, uStars, uToSun; uniform vec2 uRes; uniform mat4 uProjInv, uCamWorld; varying vec2 vUv;
     ${NOISE}
     void main() {
       float s = clamp((vUv.y - uHorizon) / max(1.0 - uHorizon, 0.05), -0.4, 1.0);
@@ -301,11 +301,13 @@ const SKY = {
       float grain = vnoise(vec2(p.x * 0.0022, p.y * 0.09 + 5.0 * vnoise(p * vec2(0.0013, 0.007))));
       float top = (1.0 - vUv.y) * uRes.y;
       col = mix(col, uBand, smoothstep(0.17 * uRes.y, 0.0, top + 0.035 * uRes.y * (grain - 0.5)) * 0.8);
-      // stars turn with the 3D camera yaw/pitch
-      vec2 sp = (gl_FragCoord.xy / uRes.y + vec2(uYaw * 1.4, uPitch * 1.4)) * 11.0, si = floor(sp); float sh = hash(si + 3.7);
+      // stars locked to true 3D celestial coordinates so they track the peaks 1:1
+      vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+      vec3 dir = normalize((uCamWorld * vec4(v.xyz / v.w, 0.0)).xyz);
+      vec2 sp = vec2(atan(dir.x, dir.z), asin(clamp(dir.y, -1.0, 1.0))) * 26.0, si = floor(sp); float sh = hash(si + 3.7);
       vec2 so = (vec2(hash(si + 11.1), hash(si + 27.3)) - 0.5) * 0.7 + 0.5;
       float mag = 0.55 + 1.15 * floor(hash(si + 5.0) * 3.0) / 2.0;
-      float star = step(0.62, sh) * (1.0 - smoothstep(0.010, 0.017, length(fract(sp) - so) / mag)) * smoothstep(0.08, 0.3, s);
+      float star = step(0.62, sh) * (1.0 - smoothstep(0.014, 0.024, length(fract(sp) - so) / mag)) * smoothstep(0.08, 0.3, s);
       col = mix(col, vec3(0.93, 0.90, 0.84) * (0.74 + 0.26 * hash(si + 9.2)), star * uStars);
       gl_FragColor = vec4(col, 60000.0);
     }`,
@@ -628,7 +630,7 @@ async function initWorld() {
   const tri = new THREE.BufferGeometry();
   tri.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const skyMat = new THREE.ShaderMaterial({
-    uniforms: { ...shared, uHorizon: U(0.5), uToSun: U(0), uYaw: U(0), uPitch: U(0) },
+    uniforms: { ...shared, uHorizon: U(0.5), uToSun: U(0), uProjInv: U(new THREE.Matrix4()), uCamWorld: U(new THREE.Matrix4()) },
     vertexShader: SKY.vert, fragmentShader: SKY.frag, depthTest: false, depthWrite: false,
   });
   { const m = new THREE.Mesh(tri, skyMat); m.frustumCulled = false; m.renderOrder = -10; scene.add(m); }
@@ -760,9 +762,9 @@ async function initWorld() {
     });
     box.addEventListener("pointermove", (e) => {
       if (!drag || host !== box || e.pointerId !== drag.id) return;
-      const scale = 1.5 / Math.max(cssW, 360);
+      const scale = 0.52 / Math.max(cssW, 420);
       yawTo = clamp(drag.yaw + (e.clientX - drag.x) * scale, -YAW_MAX, YAW_MAX);
-      pitchTo = clamp(drag.pitch + (e.clientY - drag.y) * scale * 0.72, PITCH_MIN, PITCH_MAX);
+      pitchTo = clamp(drag.pitch + (e.clientY - drag.y) * scale * 0.55, PITCH_MIN, PITCH_MAX);
     });
     const drop = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -848,8 +850,8 @@ async function initWorld() {
     if (!drag) {
       clock += dt;
       // Hold user's looked-at vantage briefly after release, then gently glide back toward center
-      if (releaseAt && now - releaseAt > 2800) {
-        const decay = Math.exp(-dt * 0.5);
+      if (releaseAt && now - releaseAt > 3000) {
+        const decay = Math.exp(-dt * 0.28);
         yawTo *= decay;
         pitchTo *= decay;
         if (Math.hypot(yawTo, pitchTo) < 0.002) {
@@ -858,7 +860,7 @@ async function initWorld() {
       }
     }
 
-    const kk = 1 - Math.exp(-dt * (drag ? 15 : 6));
+    const kk = 1 - Math.exp(-dt * (drag ? 6.5 : 3.0));
     yaw += (yawTo - yaw) * kk;
     pitch += (pitchTo - pitch) * kk;
 
@@ -894,8 +896,8 @@ async function initWorld() {
     const sLen = Math.hypot(sv.x, sv.z) || 1;
     skyMat.uniforms.uToSun.value = Math.max(0, ((fwd.x / fLen) * sv.x + (fwd.z / fLen) * sv.z) / sLen) ** 2 * (1 - smooth(0.15, 0.45, sv.y));
     skyMat.uniforms.uHorizon.value = 0.5 - (fwd.y / fLen) / (2 * Math.tan(vf / 2));
-    skyMat.uniforms.uYaw.value = yaw + idleYaw;
-    skyMat.uniforms.uPitch.value = pitch + idlePitch;
+    skyMat.uniforms.uProjInv.value.copy(camera.projectionMatrixInverse);
+    skyMat.uniforms.uCamWorld.value.copy(camera.matrixWorld);
 
     pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(pm);
