@@ -168,14 +168,14 @@ export const prints = {
    One row per organization. `detail` picks the figure the row opens to. */
 export interface OutRow { name: string; kind: string; role: string; since: string; n: string; of: string; href?: string; link?: string; detail: string; body: string[]; pairs?: { k: string; v: string }[] }
 export const out = {
-  statement: "Right now I'm doing AI deployment, security and pipeline engineering type stuff for a few small organizations at once, on top of a day job in application security and school at BYU.",
+  statement: "I contract with small companies to come in and overhaul/modernize their backends with AI, create automated pipelines, and improve security.",
   where: "",
   rows: [
     {
       name: "Simplicity Group", kind: "Day job", role: "Junior developer", since: "Since May 2025", n: "About 800", of: "pull requests audited",
       href: "https://www.simplicitygroup.com/", link: "simplicitygroup.com", detail: "simplicity",
       body: [
-        "My day job, at an insurance technology company. I spent a lot of this year checking six months of our merged pull requests (about 800) and the CI/CD and Jira records against our own policies for SOC 2, and then built the data agreement inventory for our 61 highest-risk vendors. I drafted the updates to our AI use policy too.",
+        "My day job, at an insurance technology company. I check how we build software against our own written policies for SOC 2 (six months of merged pull requests, CI/CD and Jira records), and I built the data agreement inventory for our critical/high-risk vendors.",
       ],
       pairs: [
         { k: "vendors in the data agreement inventory", v: "61" },
@@ -186,14 +186,14 @@ export const out = {
     {
       name: "A podcast", kind: "Contract", role: "Clip pipeline", since: "Since Oct 2026", n: "104,724", of: "views in the first month", detail: "podcast",
       body: [
-        "I built the pipeline that runs a podcast's clip channel. It transcribes each episode, picks moments from comment timestamps and YouTube's most-replayed graph, and renders them into a review page where approving one schedules the post. The channel started from nothing on Oct 30 and was past 100,000 views a month later.",
+        "I built the pipeline that runs a podcast's clip channel (I really see it as data/clipping analytics work). It transcribes each episode, picks moments from comment timestamps and YouTube's most-replayed graph, and cuts and renders clips out of them. So far 26 episodes have gone through it, with 156 moments scored and 69 cut into clips.",
       ],
     },
     {
       name: "@transfigurism", kind: "Fellowship", role: "Lead Technical Fellow", since: "Since Nov 2026", n: "23", of: "uploads in three weeks, after two months of none",
       href: "https://x.com/transfigurism", detail: "fellowship",
       body: [
-        "Lead Technical Fellow since Nov 2. They hadn't uploaded to YouTube since early September, so I adapted the clip pipeline for them with staff approving in the site's admin and they had 23 uploads three weeks later (daily views are up more than 6x). The research assistant on their site is mine too, it answers from about 28,000 reference pages with a citation on every claim and costs around $0.003 an answer.",
+        "They hadn't uploaded anything to YouTube from Sep 7 to Nov 1 before I started on Nov 2. I adapted the clip pipeline with staff approving clips in their site's admin, and they had 23 uploads in three weeks with daily views up over 6x. I also built their site's research assistant, which indexes 2,700+ web pages and 28,000 reference pages and answers with inline citations for about $0.003 each.",
       ],
       pairs: [
         { k: "uploads, Sep 7 to Nov 1", v: "0" },
@@ -206,18 +206,18 @@ export const out = {
       name: "La Sal Institute", kind: "My nonprofit", role: "Founder", since: "Since Nov 2026", n: "8", of: "prints of the range, drawn from elevation data",
       href: "https://lasalinstitute.org", link: "lasalinstitute.org", detail: "lasal",
       body: [
-        "A Utah nonprofit I started in November to build free research tools and digital editions that cite the page. The prints are part of it too, they're drawn from the range's real elevation data (the wallpapers are free on the site).",
+        "I started this Utah nonprofit in November 2026 (Utah just approved the articles on Nov 24). The idea is to build free public research tools and digital editions that cite the exact page. If you noticed the woodblock-style La Sal mountain prints on this site, those are from the institute too (built from real elevation data) and the wallpapers are free on lasalinstitute.org.",
       ],
     },
     {
       name: "Two research libraries", kind: "My own", role: "Page-cited AI search", since: "", n: "10,000", of: "volumes searchable to the page", detail: "library",
       body: [
-        "I got tired of AI being fluent and wrong about its sources, so I made about 10,000 scholarly volumes searchable from ChatGPT or Claude with every answer linked to the exact page it cites. I did the same thing with 13,898 AI safety papers and reports, which is what the questions here are running against.",
+        "AI is fluent and often wrong about its sources, so I made about 10,000 scholarly volumes searchable from ChatGPT/Claude with every answer linked to the exact page it cites (BYU ancient Near Eastern studies students helped build it and use it). I built a second one the same way from 13,898 AI safety papers and reports, and the questions below run on that one.",
       ],
     },
     { name: "BYU", kind: "School", role: "B.S. Cybersecurity", since: "", n: "2028", of: "graduating in April", href: "https://www.byu.edu/", detail: "", body: [] },
   ] as OutRow[],
   chart: { dip: "Nothing got approved from Nov 5 to 17, so the queue ran dry.", total: "104,724 views in all, YouTube Analytics API, read 30 Nov 2026" },
   asksSource: "13,898 AI safety papers and reports",
-  contact: "If your team is doing something by hand every week that feels like it shouldn't be, email me a few sentences about it and I'll tell you what I'd automate first (and what I'd leave alone).",
+  contact: "If your team is doing something by hand that should probably be automated, email me.",
 };
