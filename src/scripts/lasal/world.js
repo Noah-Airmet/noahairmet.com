@@ -748,9 +748,11 @@ async function initWorld() {
   // Bind click-and-drag 3D look-around on both viewports
   for (const box of [heroFrame, endPrint]) {
     if (!box) continue;
+    box.addEventListener("dragstart", (e) => e.preventDefault());
     box.addEventListener("pointerdown", (e) => {
       if (host !== box || dead || !canvas.hasAttribute("data-on")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTo, pitch: pitchTo };
       releaseAt = 0;
       box.setAttribute("data-drag", "");

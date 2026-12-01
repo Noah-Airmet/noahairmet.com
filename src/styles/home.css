@@ -30,6 +30,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 .view-arches img {
   object-position: 50% 0;
@@ -876,7 +878,6 @@ summary .r-x::after {
   aspect-ratio: 21 / 9;
   overflow: clip;
   background: var(--sunk);
-  content-visibility: auto;
 }
 .end img {
   display: block;
@@ -884,6 +885,8 @@ summary .r-x::after {
   height: 100%;
   object-fit: cover;
   object-position: 50% 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 .end p {
   display: flex;

@@ -51,9 +51,9 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
           >
             {v.tall && i === 0 && <source media="(max-width: 600px)" srcset={v.tall.src} width={v.tall.w} height={v.tall.h} />}
             {i === 0 ? (
-              <img src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} fetchpriority="high" decoding="async" />
+              <img src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} draggable="false" fetchpriority="high" decoding="async" />
             ) : (
-              <img data-src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} decoding="async" />
+              <img data-src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} draggable="false" decoding="async" />
             )}
           </picture>
         ))
@@ -275,7 +275,7 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
 
   <footer class="end">
     <div class="end-print">
-      <img src={prints.night.src} width={prints.night.w} height={prints.night.h} alt={prints.night.alt} loading="lazy" decoding="async" />
+      <img src={prints.night.src} width={prints.night.w} height={prints.night.h} alt={prints.night.alt} draggable="false" loading="lazy" decoding="async" />
     </div>
     <p>
       <span>{prints.night.caption}</span>
