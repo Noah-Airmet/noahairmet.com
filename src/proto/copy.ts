@@ -151,7 +151,7 @@ export const pics = {
   tetonsWide: pic("tetons-wide", 2400, 1800, "The Teton range across a wide green valley", "Grand Teton National Park, 22 August 2026"),
   // Noah's picks, 1 Dec 2026 (full-size exports from Photos)
   tetonsGlow: pic("tetons-alpenglow", 2400, 1800, "The Tetons lit pink at sunrise above dark forest", "Grand Teton National Park, 21 August 2026"),
-  tetonsPond: pic("tetons-schwabacher", 2400, 1800, "The Tetons at sunrise, reflected in a beaver pond", "Grand Teton National Park, 21 August 2026"),
+  tetonsPond: pic("tetons-pond", 2400, 1800, "The Tetons at sunrise, reflected in a beaver pond", "Grand Teton National Park, 21 August 2026"),
   goatsLupine: pic("timp-goats-lupine", 2400, 1800, "Mountain goats grazing in lupine below a peak", "Mountain goats on Timpanogos, 19 July 2026"),
   goatsScree: pic("timp-goats-scree", 1200, 1600, "A mountain goat and her kid in a meadow below a scree slope", "Mount Timpanogos, 19 July 2026"),
   waterski: pic("waterski-quail-creek", 1350, 1800, "A water skier throwing spray on a calm reservoir in morning light", "Quail Creek, June 2024"),
