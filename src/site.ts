@@ -14,7 +14,7 @@ export const site = {
   byu: "https://www.byu.edu/",
   safetypage: "https://safetypage.noahairmet.com",
   safetypageRepo: "https://github.com/Noah-Airmet/safetypage",
-  card: { image: "/og/card.png?v=7", width: 1200, height: 630 },
+  card: { image: "/og/card.png?v=8", width: 1200, height: 630 },
 };
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();

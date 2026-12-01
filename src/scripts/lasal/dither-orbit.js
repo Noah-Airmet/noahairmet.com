@@ -12,7 +12,8 @@ const SEE = 44;
 const HOLD_AT = 315;
 const SUN_EL = (27 * Math.PI) / 180;
 const LINE_KM = 0.5;
-const LEVELS = 8;
+const LEVELS = 0;
+const SS = 2; // 2x2 supersampling before 1-bit Bayer threshold to calm moving-edge twinkle
 
 // Exact aerial range orbit framing from la-sal-institute/prototypes/orbit-loops.html
 const ORBIT = { cx: 12, cz: 10, r: 43, h: 9.5, hz: 0.3, lap: 480 };
@@ -552,8 +553,8 @@ export async function mountDitherOrbit({
           alb = mix(alb, 1.14, snow);
           float tone = alb * light * (1.0 - mix(0.3, 0.5, snow) * smoothstep(0.08, 0.5, steep));
 
-          float bedKm = 0.07, bed = step(0.6, fract(vW.y / bedKm + nA * 1.4));
-          float hatch = bed * smoothstep(0.22, 0.5, steep) * (1.0 - smoothstep(0.25, 0.5, fp / bedKm)) * (1.0 - snow) * (1.0 - forest);
+          float bedKm = 0.07, bed = smoothstep(0.54, 0.66, fract(vW.y / bedKm + nA * 1.4));
+          float hatch = bed * smoothstep(0.22, 0.5, steep) * (1.0 - smoothstep(0.2, 0.45, fp / bedKm)) * (1.0 - snow) * (1.0 - forest);
           tone *= 1.0 - hatch * 0.45;
 
           float t2 = smoothstep(0.1, 0.84, tone);
@@ -683,16 +684,27 @@ export async function mountDitherOrbit({
       void main() {
         // Exact integer dot grid in 1:1 physical screen pixels (anchored top-left)
         vec2 p = floor(vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / pxDev);
-        ivec2 c = clamp(ivec2(int(p.x), int(low.y) - 1 - int(p.y)), ivec2(0), ivec2(low) - 1);
-        vec4 s = texelFetch(scene, c, 0);
+        ivec2 hiMax = ivec2(low) * ${SS} - 1;
+        ivec2 c0 = clamp(ivec2(int(p.x), int(low.y) - 1 - int(p.y)) * ${SS}, ivec2(0), hiMax - 1);
+        // 2x2 box average of supersampled plates before 1-bit Bayer thresholding:
+        // keeps razor-sharp 3-ink dots while eliminating sub-pixel foreground twinkle.
+        vec4 s00 = texelFetch(scene, c0, 0);
+        vec4 s10 = texelFetch(scene, c0 + ivec2(1, 0), 0);
+        vec4 s01 = texelFetch(scene, c0 + ivec2(0, 1), 0);
+        vec4 s11 = texelFetch(scene, c0 + ivec2(1, 1), 0);
+        vec4 s = 0.25 * (s00 + s10 + s01 + s11);
         float th = texelFetch(pat, ivec2(mod(p, 8.0)), 0).r;
         float Ds = s.r, Dr = s.g;
-        #define W(o) (1.0 - texelFetch(depth, clamp(c + o, ivec2(0), ivec2(low) - 1), 0).r)
-        float w0 = W(ivec2(0));
+        #define W(o) (1.0 - texelFetch(depth, clamp(c0 + o, ivec2(0), hiMax), 0).r)
+        float w0 = 0.25 * (W(ivec2(0, 0)) + W(ivec2(1, 0)) + W(ivec2(0, 1)) + W(ivec2(1, 1)));
         if (w0 > 1e-7) {
-          float e = max(2.0 * w0 - W(ivec2(1, 0)) - W(ivec2(-1, 0)), 2.0 * w0 - W(ivec2(0, 1)) - W(ivec2(0, -1))) / w0;
-          float d = nf.x / w0, line = smoothstep(0.035, 0.08, e * (s.b > 0.25 ? 0.4 : 1.0)) * exp(-pow(d / fogD, 1.5));
-          Ds = max(Ds, line * 0.94); Dr *= 1.0 - line;
+          float wxP = 0.5 * (W(ivec2(2, 0)) + W(ivec2(2, 1)));
+          float wxN = 0.5 * (W(ivec2(-1, 0)) + W(ivec2(-1, 1)));
+          float wyP = 0.5 * (W(ivec2(0, 2)) + W(ivec2(1, 2)));
+          float wyN = 0.5 * (W(ivec2(0, -1)) + W(ivec2(1, -1)));
+          float e = max(2.0 * w0 - wxP - wxN, 2.0 * w0 - wyP - wyN) / w0;
+          float d = nf.x / w0, line = smoothstep(0.04, 0.095, e * (s.b > 0.25 ? 0.4 : 1.0)) * exp(-pow(d / fogD, 1.5));
+          Ds = max(Ds, line * 0.92); Dr *= 1.0 - line;
         }
         if (levels > 0.5 && s.b < 0.5) { Ds = floor(Ds * levels + 0.5) / levels; Dr = floor(Dr * levels + 0.5) / levels; }
         vec2 q = max(max(box.xy - p, p - box.zw), 0.0);
@@ -804,11 +816,11 @@ export async function mountDitherOrbit({
     LW = Math.ceil(devW / pxDev);
     LH = Math.ceil(devH / pxDev);
     lowRT?.dispose();
-    lowRT = new THREE.WebGLRenderTarget(LW, LH, {
+    lowRT = new THREE.WebGLRenderTarget(LW * SS, LH * SS, {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       depthBuffer: true,
-      depthTexture: new THREE.DepthTexture(LW, LH),
+      depthTexture: new THREE.DepthTexture(LW * SS, LH * SS),
     });
     const u = postMat.uniforms;
     u.scene.value = lowRT.texture;
