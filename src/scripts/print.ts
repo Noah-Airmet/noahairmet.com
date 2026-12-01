@@ -21,8 +21,9 @@ const LIVE: Record<string, { base: "arches" | "night"; hour: Hour }> = {
 };
 
 const PERIOD = 52; // seconds for the eye to go out and come back
-const SLIDE = 30, RISE = 5, PUSH = 0.05, ZOOM = 0.02; // the series' own drift, in print pixels
-const FPS = 30; // the drift is a tenth of a pixel a frame; more frames would only cost battery
+const SLIDE = 24, RISE = 4, PUSH = 0.05, ZOOM = 0.02; // ambient drift, in print pixels
+const DRAG_X_WIDE = 52, DRAG_X_UP = 34, DRAG_Y = 30; // max user pan, kept inside the cut's margin
+const FPS = 30; // ambient drift is a tenth of a pixel a frame; interactive drag runs at 60fps
 // The stills were drawn by La Sal Institute from blocks cut twice as large (its tools/build_wallpapers.sh),
 // where the key line comes out fuller than these blocks give it. This much more of it matches them by eye.
 const LINE = 1.5;
@@ -176,6 +177,16 @@ class Print {
   private budget = 2.4e6; // device pixels drawn a frame, at most
   private pos: [number, number] | null = null;
   private rest = 0;
+  // interactive camera pan (in print pixels at the nearest layer)
+  private panX = 0;
+  private panY = 0;
+  private targetX = 0;
+  private targetY = 0;
+  private dragging = false;
+  private pointerId = -1;
+  private lastX = 0;
+  private lastY = 0;
+  private releaseAt = 0;
   near = false; // close to the screen
   skipped = false; // the browser is not rendering the box at all
 
@@ -191,6 +202,60 @@ class Print {
       this.pos = null;
       this.sync();
     }).observe(box);
+    this.bindDrag();
+  }
+
+  private bindDrag() {
+    const down = (e: PointerEvent) => {
+      if (!this.set || this.dead || !this.canvas.hasAttribute("data-on")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      this.dragging = true;
+      this.pointerId = e.pointerId;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+      this.box.setAttribute("data-drag", "");
+      try {
+        this.box.setPointerCapture(e.pointerId);
+      } catch {
+        // synthetic or unsupported capture
+      }
+    };
+    const move = (e: PointerEvent) => {
+      if (!this.dragging || e.pointerId !== this.pointerId || !this.set) return;
+      const dx = e.clientX - this.lastX;
+      const dy = e.clientY - this.lastY;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+      const v = doc.views[this.set.id];
+      const maxX = v.cut === "up" ? DRAG_X_UP : DRAG_X_WIDE;
+      // scale CSS pixels into print-pixel parallax so a medium drag explores the full depth
+      const gain = (maxX * 2.2) / Math.max(320, this.box.clientWidth);
+      this.targetX = Math.max(-maxX * 1.4, Math.min(maxX * 1.4, this.targetX + dx * gain));
+      this.targetY = Math.max(-DRAG_Y * 1.4, Math.min(DRAG_Y * 1.4, this.targetY + dy * gain * 0.85));
+    };
+    const up = (e: PointerEvent) => {
+      if (!this.dragging || e.pointerId !== this.pointerId) return;
+      this.dragging = false;
+      this.pointerId = -1;
+      this.releaseAt = performance.now();
+      this.box.removeAttribute("data-drag");
+      try {
+        this.box.releasePointerCapture(e.pointerId);
+      } catch {
+        // already released
+      }
+    };
+    const reset = () => {
+      if (!this.set) return;
+      this.targetX = 0;
+      this.targetY = 0;
+      this.releaseAt = 0;
+    };
+    this.box.addEventListener("pointerdown", down);
+    this.box.addEventListener("pointermove", move);
+    this.box.addEventListener("pointerup", up);
+    this.box.addEventListener("pointercancel", up);
+    this.box.addEventListener("dblclick", reset);
   }
 
   /** Which print to show, or none. */
@@ -222,6 +287,13 @@ class Print {
 
   private hide() {
     this.canvas.removeAttribute("data-on");
+    this.box.removeAttribute("data-live");
+    this.box.removeAttribute("data-drag");
+    this.dragging = false;
+    this.panX = 0;
+    this.panY = 0;
+    this.targetX = 0;
+    this.targetY = 0;
     this.drawn = 0;
   }
 
@@ -329,9 +401,11 @@ class Print {
     }
     requestAnimationFrame(this.frame);
     const since = this.last ? now - this.last : 1000 / FPS;
-    if (since < 1000 / FPS - 3) return;
+    const active = this.dragging || Math.hypot(this.targetX - this.panX, this.targetY - this.panY) > 0.15;
+    if (!active && since < 1000 / FPS - 3) return;
     this.last = now;
-    if (this.drawn > 30) {
+    const dt = Math.min(0.1, since / 1000);
+    if (!active && this.drawn > 30) {
       // a chip that cannot keep up gets a softer picture rather than a stuttering one
       this.slow = since > 50 ? this.slow + 1 : Math.max(0, this.slow - 0.25);
       if (this.slow > 12 && this.budget > 9e5) {
@@ -339,7 +413,23 @@ class Print {
         this.slow = 0;
       }
     }
-    this.clock += Math.min(0.1, since / 1000);
+    // pause the ambient clock while dragging so the hand owns the camera; after release, hold briefly then gently drift back
+    if (!this.dragging) {
+      this.clock += dt;
+      if (this.releaseAt && now - this.releaseAt > 1800) {
+        const decay = Math.exp(-dt * 0.45);
+        this.targetX *= decay;
+        this.targetY *= decay;
+        if (Math.hypot(this.targetX, this.targetY) < 0.08) {
+          this.targetX = 0;
+          this.targetY = 0;
+          this.releaseAt = 0;
+        }
+      }
+    }
+    const ease = 1 - Math.exp(-dt * (this.dragging ? 16 : 7));
+    this.panX += (this.targetX - this.panX) * ease;
+    this.panY += (this.targetY - this.panY) * ease;
     this.draw(set);
   };
 
@@ -368,11 +458,17 @@ class Print {
     gl.viewport(0, 0, cw, ch);
     gl.useProgram(this.prog);
 
-    // the eye: a slow slide and push; nearer layers travel further. It starts where the still was drawn.
+    // the eye: a slow slide and push, plus smooth user drag with rubber-band edge clamping
     const ph = 0.5 + 0.5 * Math.sin((2 * Math.PI * this.clock) / PERIOD);
     const near = v.layers[v.layers.length - 1].depth;
-    const ex = ((ph * 2 - 1) * SLIDE * near) / v.f, ey = ((ph * 2 - 1) * RISE * near) / v.f;
-    const ez = near * (1 - 1 / (1 + PUSH * ph)), g = 1 + ZOOM * ph;
+    const maxX = v.cut === "up" ? DRAG_X_UP : DRAG_X_WIDE;
+    const ux = maxX * Math.tanh(this.panX / maxX);
+    const uy = DRAG_Y * Math.tanh(this.panY / DRAG_Y);
+    const pull = Math.min(1, Math.hypot(ux / maxX, uy / DRAG_Y));
+    const ex = (((ph * 2 - 1) * SLIDE - ux) * near) / v.f;
+    const ey = (((ph * 2 - 1) * RISE + uy) * near) / v.f;
+    const ez = near * (1 - 1 / (1 + PUSH * ph + 0.025 * pull));
+    const g = 1 + ZOOM * ph + 0.012 * pull;
     const n = v.layers.length, crop = new Float32Array(32), par = new Float32Array(24), ox = new Float32Array(8);
     v.layers.forEach((L, j) => {
       const i = n - 1 - j; // nearest first for the shader
@@ -397,7 +493,7 @@ class Print {
     gl.uniform2f(this.u("uVP"), v.vp[0], v.vp[1]);
     gl.uniform4f(this.u("uView"), (W - VW) / 2 + vx, (H - VH) / 2 + vy, vw, vh);
     gl.uniform4f(this.u("uPrint"), (W - VW) / 2, (H - VH) / 2, VW, VH);
-    gl.uniform2f(this.u("uOff"), vx - sx, vy - sy);
+    gl.uniform2f(this.u("uOff"), vx - sx - ux * 0.18, vy - sy - uy * 0.18);
     for (const k of ["flat", "talus", "cliff", "shade", "veg", "key"] as const) gl.uniform3fv(this.u(`u${k[0].toUpperCase()}${k.slice(1)}`), pal[k]);
     gl.uniform3fv(this.u("uSnow"), pal.snow);
     gl.uniform3fv(this.u("uSnowShade"), pal.snowshade);
@@ -417,7 +513,10 @@ class Print {
     gl.uniform1f(this.u("uLine"), LINE);
     gl.uniform3fv(this.u("uBand"), v.mist);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (++this.drawn === 2) this.canvas.setAttribute("data-on", "");
+    if (++this.drawn === 2) {
+      this.canvas.setAttribute("data-on", "");
+      this.box.setAttribute("data-live", "");
+    }
   }
 }
 

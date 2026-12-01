@@ -57,6 +57,16 @@
   opacity: 1;
   transition: opacity 1.2s ease;
 }
+.hero-frame[data-live],
+.end-print[data-live] {
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+.hero-frame[data-drag],
+.end-print[data-drag] {
+  cursor: grabbing;
+}
 
 .name {
   grid-area: 1 / 1;
