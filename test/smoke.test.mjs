@@ -59,19 +59,6 @@ test("the home page says who Noah is in real text, and how to reach him", () => 
   assert.match(home, /href="\/writing\/professional-commitments\/"/);
 });
 
-test("Catchword's interactive questions, page scans and highlights are intact", () => {
-  const home = read("index.html");
-  const { asks } = JSON.parse(readFileSync(join(root, "src/data/asks.json"), "utf8"));
-  assert.ok(asks.length >= 1);
-  const text = home.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
-  for (const a of asks) {
-    assert.ok(text.includes(a.ask), `${a.key}: question`);
-    assert.match(a.href, /^https:\/\/safetypage\.noahairmet\.com\/d\//, `${a.key}: a link to the page`);
-    assert.ok(existsSync(join(dist, a.page.img)), `${a.key}: ${a.page.img}`);
-    assert.ok(a.page.hl.length >= 1, `${a.key}: a highlight`);
-  }
-});
-
 test("live La Sal WebGL block atlases and chosen photos are shipped", () => {
   for (const dir of ["arches", "arches-up", "night"]) {
     for (const ch of ["a", "b", "c", "d"]) {
@@ -103,7 +90,7 @@ test("only what Noah wants advertised is on the site", () => {
     assert.doesNotMatch(text, /pulpit-archive|Gospel Scholar|clipfarm|gleaner/i, `${file} must not advertise internal tools`);
     assert.doesNotMatch(text, /frontier model|Claude Fable|Claude Opus/i, `${file} must not explain how the site was made`);
     assert.doesNotMatch(text, /CitationBench/i, `${file} must not advertise CitationBench`);
-    assert.doesNotMatch(text, /harness engineer|digital editions/i, `${file} must not use forbidden copy`);
+    assert.doesNotMatch(text, /harness engineer|digital editions|AI governance and GRC/i, `${file} must not use forbidden copy`);
   }
 });
 

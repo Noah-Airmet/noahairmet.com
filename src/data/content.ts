@@ -1,4 +1,3 @@
-import asksFile from "./asks.json";
 import { site } from "../site";
 
 export interface Pic {
@@ -45,7 +44,7 @@ export interface WorkRow {
   since: string;
   what: string;
   links?: { label: string; href: string }[];
-  detail: "" | "simplicity" | "fellowship" | "pipeline" | "lasal" | "catchword";
+  detail: "" | "simplicity" | "fellowship" | "pipeline" | "lasal";
   body: string[];
   pairs?: { k: string; v: string }[];
 }
@@ -112,26 +111,11 @@ export const home = {
       ],
     },
     {
-      name: "Catchword",
-      kind: "Project",
-      role: "Page-cited AI search",
-      since: "2026",
-      what: "Searchable library of 13,898 AI safety papers and policy documents where every quote links to the exact page.",
-      links: [
-        { label: "safetypage.noahairmet.com", href: site.safetypage },
-        { label: "GitHub", href: site.safetypageRepo },
-      ],
-      detail: "catchword",
-      body: [
-        "13,898 AI safety papers and policy documents where every quote opens the highlighted page in the original scan. I also built a 10,000-volume humanities library on the same setup with BYU students for ChatGPT and Claude.",
-      ],
-    },
-    {
       name: "BYU",
       kind: "School",
       role: "B.S. Cybersecurity",
       since: "Class of 2028",
-      what: "Senior studying cybersecurity with an emphasis in AI governance and GRC, graduating April 2028.",
+      what: "Senior studying cybersecurity with an emphasis in AI security and policy, graduating April 2028.",
       detail: "",
       body: [],
     },
@@ -147,7 +131,5 @@ export const home = {
     caption: "First 29 days of daily views across 26 processed episodes.",
     source: "104,724 total views · YouTube Analytics API, 30 Nov 2026",
   },
-  asks: asksFile.asks,
-  asksSource: "13,898 AI safety papers and reports",
   contact: "If your team is doing something by hand that should probably be automated, email me.",
 };

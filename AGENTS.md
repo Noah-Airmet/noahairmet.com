@@ -17,9 +17,7 @@ static assets by the Worker `noahairmet-com` (`noahairmet.com` and `www`).
   - Expandable work ledger (`<details name="work">`): Simplicity Group,
     `@transfigurism`, Media analytics pipeline (with interactive episode signal
     instrument in `src/scripts/run.ts` + daily views bar chart in
-    `src/scripts/figures.ts`), La Sal Institute (with 3-print strip), Catchword
-    (with interactive cited-page viewer from `src/data/asks.json` +
-    `public/pages/`), and BYU.
+    `src/scripts/figures.ts`), La Sal Institute (with 3-print strip), and BYU.
   - Writing index (`src/content/writing/`).
   - Outside photo gallery (Noah's selected Utah/Wyoming photos in `public/img/`).
   - Contact (`mailto:noah.airmet@icloud.com`, Résumé, GitHub, LinkedIn, X) and

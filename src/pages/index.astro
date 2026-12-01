@@ -31,7 +31,6 @@ const RUN_AT = 14;
 const runEp = eps[RUN_AT];
 const outside = [pics.waterski, pics.skiing, pics.goatsScree, pics.slot, pics.snowmobile];
 const strip = [prints.castleton, prints.burro, prints.bigBend];
-const asks = home.asks;
 const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
@@ -217,39 +216,6 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
                         </figure>
                       ))}
                     </div>
-                  </>
-                )}
-
-                {r.detail === "catchword" && (
-                  <>
-                    <div class="prose">
-                      {r.body.map((t) => <p>{t}</p>)}
-                      {r.links && (
-                        <p class="prose-links">
-                          {r.links.map((l) => <a href={l.href}>{l.label}</a>)}
-                        </p>
-                      )}
-                      <div class="asks" role="group" aria-label="Questions">
-                        {asks.map((a, j) => (
-                          <button type="button" class="ask" data-ask={j} aria-pressed={j === 0 ? "true" : "false"}>{a.ask}</button>
-                        ))}
-                      </div>
-                    </div>
-                    <figure class="cited">
-                      <blockquote id="cite-quote">
-                        <p class="dim" id="cite-lead">{asks[0].lead}</p>
-                        <p id="cite-words">{asks[0].quote}</p>
-                      </blockquote>
-                      <a class="window page" id="page" href={asks[0].href}>
-                        <div class="page-in" id="page-in">
-                          <img id="page-img" src={asks[0].page.img} width={asks[0].page.w} height={asks[0].page.h} alt={`${asks[0].title}, the cited page`} loading="lazy" decoding="async" />
-                        </div>
-                      </a>
-                      <figcaption>
-                        <span id="cite-source">{asks[0].source}</span>
-                        <span class="dim">{home.asksSource}</span>
-                      </figcaption>
-                    </figure>
                   </>
                 )}
               </div>

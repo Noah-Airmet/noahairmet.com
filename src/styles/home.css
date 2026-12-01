@@ -220,19 +220,13 @@
   --cols: minmax(0, 3.3fr) minmax(0, 1.4fr) minmax(0, 2.5fr) minmax(0, 1.8fr) minmax(0, 3fr) 14px;
   padding: 0 calc(var(--gutter) - var(--plate)) clamp(64px, 8vw, 128px);
 }
-.row {
-  border-top: 1px solid var(--rule);
-}
-.row:last-child {
-  border-bottom: 1px solid var(--rule);
-}
 .row-head {
   position: relative;
   display: grid;
   grid-template-columns: var(--cols);
   gap: 0 24px;
   align-items: baseline;
-  padding: 20px var(--plate);
+  padding: 18px var(--plate);
   border-radius: var(--r);
   list-style: none;
   transition: background-color 150ms var(--ease);
@@ -299,7 +293,7 @@ summary .r-x::after {
   content: "";
   position: absolute;
   left: calc(var(--plate) / 2 - 3px);
-  top: calc(20px + 0.5 * clamp(1.5rem, 1.1rem + 1.05vw, 2.05rem));
+  top: calc(18px + 0.5 * clamp(1.5rem, 1.1rem + 1.05vw, 2.05rem));
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -400,8 +394,7 @@ summary .r-x::after {
 }
 
 /* views a day */
-.chart figcaption,
-.cited figcaption {
+.chart figcaption {
   display: grid;
   gap: 2px;
   margin-top: 14px;
@@ -445,76 +438,6 @@ summary .r-x::after {
 .fig-daily .mark {
   stroke: var(--ink-3);
   stroke-width: 1;
-}
-
-/* Catchword cited answer */
-.asks {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
-  margin: 1.4em 0 0 -14px;
-}
-.ask {
-  padding: 9px 14px;
-  border-radius: 10px;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.35;
-  text-align: left;
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
-}
-.ask:hover {
-  color: var(--ink);
-}
-.ask[aria-pressed="true"] {
-  background: var(--raised);
-  color: var(--ink);
-}
-.cited blockquote {
-  display: grid;
-  gap: 8px;
-}
-#cite-lead {
-  font-size: 0.875rem;
-}
-#cite-words {
-  font-family: var(--serif);
-  font-size: clamp(1.25rem, 1rem + 0.7vw, 1.5rem);
-  line-height: 1.28;
-  text-wrap: pretty;
-}
-.page {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  min-height: 0;
-  margin-top: 20px;
-  background: #fff;
-}
-.page-in {
-  position: relative;
-  width: var(--zoom, 100%);
-  transform: translate(var(--x, 0), var(--y, 0));
-}
-.page-in img {
-  height: auto;
-  object-fit: fill;
-}
-.page-in.swap {
-  opacity: 0;
-}
-.hl {
-  position: absolute;
-  border-radius: 2px;
-  background: #ffd84a;
-  mix-blend-mode: multiply;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .page-in {
-    transition:
-      transform 280ms var(--ease),
-      opacity 140ms linear;
-  }
 }
 
 /* La Sal prints strip */
@@ -842,32 +765,32 @@ summary .r-x::after {
 
 /* ---- writing band ------------------------------------------------------ */
 .writing-band {
-  padding: 0 var(--gutter) clamp(64px, 8vw, 128px);
+  padding: 0 calc(var(--gutter) - var(--plate)) clamp(64px, 8vw, 128px);
 }
 .band-label {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
+  padding: 0 var(--plate);
   color: var(--ink-2);
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-}
-.note-list {
-  border-top: 1px solid var(--rule);
-}
-.note-list li {
-  border-bottom: 1px solid var(--rule);
 }
 .note-list a {
   display: grid;
   grid-template-columns: minmax(0, 3.3fr) minmax(0, 1.4fr) minmax(0, 5.3fr);
   gap: 8px 24px;
   align-items: baseline;
-  padding: 18px 0;
+  padding: 18px var(--plate);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--r);
+  transition: background-color 150ms var(--ease);
+}
+.note-list a:hover {
+  background: var(--raised);
+  color: inherit;
 }
 .note-list a:hover .note-title {
-  color: var(--glow);
+  color: var(--ink);
 }
 .note-title {
   font-family: var(--serif);
@@ -1143,10 +1066,6 @@ summary .r-x::after {
   .run-eps button {
     flex: 0 0 56px;
     scroll-snap-align: start;
-  }
-  .page {
-    --zoom: 140%;
-    aspect-ratio: 4 / 3;
   }
   .fig-daily .axis text:nth-child(2),
   .fig-daily .axis text:nth-last-child(2) {
