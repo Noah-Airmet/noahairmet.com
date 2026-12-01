@@ -4,8 +4,8 @@
 // the CSSOM (no style attributes), so the page passes the site's CSP.
 
 import { dailyViews, fmt } from "./figures";
-import { research } from "./copy";
-import "./c-run";
+import { home } from "../data/content";
+import "./run";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -65,7 +65,7 @@ if (hero && picker) {
 
 // the two La Sal prints, printed live over their stills: fetched once the page itself is done
 if (hero && !still.matches) {
-  const live = () => void import("./c-print").catch(() => undefined);
+  const live = () => void import("./print").catch(() => undefined);
   if (document.readyState === "complete") live();
   else addEventListener("load", live, { once: true });
 }
@@ -100,7 +100,7 @@ const img = document.getElementById("page-img") as HTMLImageElement | null;
 const lead = document.getElementById("cite-lead");
 const words = document.getElementById("cite-words");
 const source = document.getElementById("cite-source");
-const asks = research.asks;
+const asks = home.asks;
 let current = 0;
 
 /** Move the page so the quoted lines sit in the window, and lay the yellow over them. */

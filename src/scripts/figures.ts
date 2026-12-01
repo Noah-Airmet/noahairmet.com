@@ -19,8 +19,8 @@ const fmt = new Intl.NumberFormat("en-US");
 const day = (iso: string) => new Date(iso + "T12:00:00Z");
 const shortDate = (iso: string) => day(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-import channel from "./data/channel.json";
-import signals from "./data/signals.json";
+import channel from "../data/channel.json";
+import signals from "../data/signals.json";
 
 type Day = { d: string; views: number; minutes: number; subs: number };
 type Cand = { s: number; e: number; score: number; risk: string; cut: boolean; review: string | null };

@@ -1,5 +1,4 @@
 ---
-import "../../styles/work.css";
 import "../../styles/prose.css";
 import { getCollection, render } from "astro:content";
 import Page from "../../layouts/Page.astro";
@@ -15,14 +14,14 @@ const { Content } = await render(note);
 ---
 
 <Page here="writing" reading title={note.data.title} description={note.data.description} path={`/writing/${note.id}/`}>
-  <main id="main" class="page">
+  <main id="main" class="read-page">
     <article>
       <header class="article-head">
-        <h1 class="title page-title">{note.data.title}</h1>
-        <p class="say">{note.data.description}</p>
+        <h1 class="page-title">{note.data.title}</h1>
+        <p class="article-lede">{note.data.description}</p>
         <time datetime={isoDate(note.data.date)}>{longDate(note.data.date)}</time>
       </header>
-      <div class="prose">
+      <div class="essay">
         <Content />
       </div>
     </article>

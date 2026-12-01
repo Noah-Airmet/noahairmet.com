@@ -11,7 +11,7 @@
 // data/views.json is the two views (and the upright cut of the first) taken out of that
 // repo's prototypes/data/views/views.json; the blocks are public/proto-img/views/<id>/.
 
-import doc from "./data/views.json";
+import doc from "../data/views.json";
 
 type Hour = keyof typeof doc.inks;
 type ViewId = keyof typeof doc.views;
@@ -289,7 +289,7 @@ class Print {
         return;
       }
       const gl = this.gl!;
-      const ims = await Promise.all(["a", "b", "c", "d"].map((k) => bitmap(`/proto-img/views/${id}/${k}.webp?${doc.stamp}`)));
+      const ims = await Promise.all(["a", "b", "c", "d"].map((k) => bitmap(`/img/views/${id}/${k}.webp?${doc.stamp}`)));
       if (this.loading !== id || this.dead) return; // another print was asked for meanwhile
       this.free();
       const tex: WebGLTexture[] = [];
