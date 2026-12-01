@@ -1,69 +1,72 @@
-// Home page: hero picture picker, live La Sal WebGL prints, and daily views
-// chart in the pipeline row. The episode signal instrument lives in run.ts.
-// Everything dynamic goes through the CSSOM so the page passes the CSP.
+// Home page: live 3D Bayer-dithered aerial drone loops over the La Sal range,
+// loop/tag/orbit controls, and daily views chart in the pipeline row.
 
 import { dailyViews, fmt } from "./figures";
 import "./run";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-/* ---- hero: four pictures, one at a time ------------------------------------ */
-const hero = document.querySelector<HTMLElement>(".hero");
-const picker = document.querySelector<HTMLFieldSetElement>(".picker");
+/* ---- hero: live 3D dithered aerial drone loops ----------------------------- */
+const frame = document.getElementById("hero-frame");
+const pinsEl = document.getElementById("pins");
+const titleEl = document.querySelector<HTMLElement>(".name");
+const navEl = document.getElementById("hero-nav");
 const capTitle = document.getElementById("cap-title");
-const capCredit = document.getElementById("cap-credit");
+const capMeta = document.getElementById("cap-meta");
+const loopPicker = document.getElementById("loop-picker");
+const btnTags = document.getElementById("btn-tags");
+const btnOrbit = document.getElementById("btn-orbit");
 
-function load(pic: HTMLElement) {
-  const img = pic.querySelector("img");
-  if (!img) return Promise.resolve();
-  if (!img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src;
-  return img.decode().catch(() => undefined);
-}
+if (frame) {
+  const boot = () =>
+    import("./lasal/dither-orbit.js")
+      .then(({ mountDitherOrbit }) =>
+        mountDitherOrbit({
+          frame,
+          pinsEl,
+          titleEl,
+          navEl,
+          capTitle,
+          capMeta,
+          reducedMotion: still.matches,
+          onLoopChange: (key: string) => {
+            loopPicker?.querySelectorAll<HTMLButtonElement>("button[data-loop]").forEach((b) => {
+              b.setAttribute("aria-pressed", b.dataset.loop === key ? "true" : "false");
+            });
+          },
+        }),
+      )
+      .then((ctrl) => {
+        if (!ctrl) return;
+        if (btnOrbit) btnOrbit.setAttribute("aria-pressed", ctrl.state.orbit ? "true" : "false");
+        if (btnTags) btnTags.setAttribute("aria-pressed", ctrl.state.tags ? "true" : "false");
 
-function show(key: string) {
-  if (!hero) return;
-  const next = hero.querySelector<HTMLElement>(`.view[data-key="${key}"]`);
-  if (!next || next.hasAttribute("data-on")) return;
-  const apply = () => {
-    hero.querySelectorAll<HTMLElement>(".view").forEach((v) => {
-      const on = v === next;
-      v.toggleAttribute("data-on", on);
-      if (on) v.removeAttribute("aria-hidden");
-      else v.setAttribute("aria-hidden", "true");
-    });
-    hero.dataset.view = key;
-    hero.dataset.ink = next.dataset.ink;
-    hero.dataset.name = next.dataset.name;
-    if (capTitle) capTitle.textContent = next.dataset.title ?? "";
-    if (capCredit) capCredit.textContent = next.dataset.credit ?? "";
-  };
-  load(next).then(() => {
-    const chosen = picker?.querySelector<HTMLInputElement>("input:checked")?.value;
-    if (chosen && chosen !== key) return;
-    if (!still.matches && "startViewTransition" in document) document.startViewTransition(apply);
-    else apply();
-  });
-}
+        loopPicker?.addEventListener("click", (e) => {
+          const btn = (e.target as Element | null)?.closest<HTMLButtonElement>("button[data-loop]");
+          if (!btn?.dataset.loop) return;
+          ctrl.go(btn.dataset.loop);
+        });
 
-if (hero && picker) {
-  picker.hidden = false;
-  picker.addEventListener("change", (e) => show((e.target as HTMLInputElement).value));
-  picker.querySelectorAll("label").forEach((l) => {
-    const warm = () => {
-      const key = l.querySelector("input")?.value;
-      const pic = key && hero.querySelector<HTMLElement>(`.view[data-key="${key}"]`);
-      if (pic) load(pic);
-    };
-    l.addEventListener("pointerenter", warm, { once: true });
-    l.addEventListener("focusin", warm, { once: true });
-  });
-}
+        btnTags?.addEventListener("click", () => {
+          const next = !ctrl.state.tags;
+          ctrl.setTags(next);
+          btnTags.setAttribute("aria-pressed", next ? "true" : "false");
+        });
 
-// the live 3D La Sal terrain, loaded once the page itself is done
-if (hero && !still.matches) {
-  const live = () => void import("./lasal/world.js").catch(() => undefined);
-  if (document.readyState === "complete") live();
-  else addEventListener("load", live, { once: true });
+        btnOrbit?.addEventListener("click", () => {
+          const next = !ctrl.state.orbit;
+          ctrl.setOrbit(next);
+          btnOrbit.setAttribute("aria-pressed", next ? "true" : "false");
+        });
+
+        window.addEventListener("na:typechange", () => {
+          ctrl.refreshVeil();
+        });
+      })
+      .catch(() => undefined);
+
+  if (document.readyState === "complete") boot();
+  else addEventListener("load", boot, { once: true });
 }
 
 /* ---- pipeline row: daily views --------------------------------------------- */

@@ -3,13 +3,12 @@
 // by scripts/card.mjs.
 import Page from "../layouts/Page.astro";
 import "../styles/card.css";
-import { prints } from "../data/content";
 ---
 
-<Page title="Card" path="/card/" noindex bar={false}>
+<Page title="Card" path="/card/" noindex bar={false} switcher={false}>
   <main id="main" class="card">
     <div class="card-art">
-      <img src={prints.arches.src} width={prints.arches.w} height={prints.arches.h} alt="" />
+      <img src="/img/lasal-aerial-dither.webp" width="1600" height="1000" alt="" />
       <h1 class="card-name">Noah Airmet</h1>
     </div>
     <div class="card-foot">

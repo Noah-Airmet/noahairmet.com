@@ -1,7 +1,8 @@
 ---
 import "../styles/theme.css";
-import serif from "../fonts/newsreader.woff2?url";
-import sans from "../fonts/schibsted-grotesk.woff2?url";
+import geist from "../fonts/geist.woff2?url";
+import geistMono from "../fonts/geist-mono.woff2?url";
+import geistPixel from "../fonts/geist-pixel-square.woff2?url";
 import { absoluteUrl, pageTitle, site } from "../site";
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   bar?: boolean;
   /** An essay: the bar carries a scroll progress line along its bottom edge. */
   reading?: boolean;
+  /** Show the live December 2026 font-pairing comparison bar. */
+  switcher?: boolean;
 }
 
 const {
@@ -24,16 +27,17 @@ const {
   here,
   bar = true,
   reading = false,
+  switcher = true,
 } = Astro.props;
 const fullTitle = pageTitle(title);
 ---
 
 <!doctype html>
-<html lang="en" data-here={here} data-reading={reading ? "" : undefined}>
+<html lang="en" data-here={here} data-reading={reading ? "" : undefined} data-type="pixel">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={absoluteUrl(path)} />
@@ -54,12 +58,26 @@ const fullTitle = pageTitle(title);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@AirmetNoah" />
     <meta name="twitter:image" content={absoluteUrl(site.card.image)} />
-    <meta name="theme-color" content="#263040" />
-    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f3eee4" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistPixel} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {
+      switcher && (
+        <aside class="type-dock" id="type-dock" aria-label="Font pairing options">
+          <span class="type-dock-label">Typeface preview</span>
+          <div class="type-dock-btns">
+            <button type="button" data-font="pixel" aria-pressed="true">01 Geist Pixel</button>
+            <button type="button" data-font="editorial" aria-pressed="false">02 Newsreader</button>
+            <button type="button" data-font="departure" aria-pressed="false">03 Departure</button>
+            <button type="button" data-font="atlas" aria-pressed="false">04 Space / Plex</button>
+          </div>
+        </aside>
+      )
+    }
     {
       bar && (
         <header class="bar">
@@ -73,5 +91,12 @@ const fullTitle = pageTitle(title);
       )
     }
     <slot />
+    {
+      switcher && (
+        <script>
+          import "../scripts/type-switch.ts";
+        </script>
+      )
+    }
   </body>
 </html>
