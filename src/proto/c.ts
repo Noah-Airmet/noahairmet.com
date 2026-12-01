@@ -63,6 +63,13 @@ if (hero && picker) {
   });
 }
 
+// the two La Sal prints, printed live over their stills: fetched once the page itself is done
+if (hero && !still.matches) {
+  const live = () => void import("./c-print").catch(() => undefined);
+  if (document.readyState === "complete") live();
+  else addEventListener("load", live, { once: true });
+}
+
 /* ---- the podcast row: views a day -------------------------------------------- */
 const daily = document.getElementById("daily");
 if (daily) {
