@@ -1,22 +1,19 @@
 ---
-// The share card (/card/): the name and what he does, composed at 1200 by 630
-// for a link preview. `node scripts/card.mjs` photographs it into
-// public/og/card.png.
+// The share card (/card/): 1200x630 frame photographed into public/og/card.png
+// by scripts/card.mjs.
 import Page from "../layouts/Page.astro";
-import "../styles/home.css";
 import "../styles/card.css";
 ---
 
-<Page title="Card" path="/card/" noindex>
+<Page title="Card" path="/card/" noindex bar={false}>
   <main id="main" class="card">
-    <h1 class="name" aria-label="Noah Airmet">
-      <span class="ln">Noah Airmet</span>
-    </h1>
-    <p class="card-lede">Securing and governing AI systems.</p>
-    <ul class="card-roles">
-      <li><b>Development and AI Security</b> Simplicity Group</li>
-      <li><b>Lead Technical Fellow</b> @transfigurism</li>
-      <li><b>Cybersecurity</b> BYU</li>
-    </ul>
+    <div class="card-art">
+      <img src="/img/lasal-aerial-dither.webp" width="1600" height="1000" alt="" />
+      <h1 class="card-name">Noah Airmet</h1>
+    </div>
+    <div class="card-foot">
+      <p class="card-lede">Application security, AI automation, and data pipelines.</p>
+      <span class="card-domain">noahairmet.com</span>
+    </div>
   </main>
 </Page>

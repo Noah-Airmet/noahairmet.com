@@ -17,7 +17,7 @@ test("the build emits every route, data file and control file", () => {
   for (const file of [
     "index.html", "404.html", "writing/index.html", "writing/professional-commitments/index.html",
     "rss.xml", "sitemap-index.xml", "resume/noah-airmet-resume.pdf", "bee/index.html", "bee/sw.js",
-    "favicon.svg", "favicon.ico", "apple-touch-icon.png", "og/card.png", "boot.js",
+    "favicon.svg", "favicon.ico", "apple-touch-icon.png", "og/card.png",
     "_headers", "_redirects", "robots.txt", "data/last-out.json",
     "card/index.html",
   ]) assert.ok(existsSync(join(dist, file)), `${file} should exist in dist`);
@@ -42,7 +42,6 @@ test("pages carry the accessibility and metadata basics", () => {
     assert.match(html, /id="main"/, file);
     assert.match(html, /<meta name="description"/, file);
     assert.match(html, /<link rel="canonical" href="https:\/\/noahairmet\.com\//, file);
-    // the share card
     const m = html.match(/<meta property="og:image" content="https:\/\/noahairmet\.com(\/[^"?]+)/);
     assert.ok(m && existsSync(join(dist, m[1])), `${file}: og:image exists`);
   }
@@ -50,45 +49,47 @@ test("pages carry the accessibility and metadata basics", () => {
 
 test("the home page says who Noah is in real text, and how to reach him", () => {
   const home = read("index.html");
-  assert.match(home, /<h1 class="name" id="name" aria-label="Noah Airmet">/);
-  assert.match(home, /<span class="ln">Noah Airmet<\/span>/);
+  assert.match(home, /<h1 class="name"><span>Noah<\/span> <span>Airmet<\/span><\/h1>/);
   assert.match(home, /Lead Technical Fellow/);
-  assert.match(home, /href="https:\/\/x\.com\/transfigurism"[^>]*>@transfigurism/);
+  assert.match(home, /La Sal Institute/);
+  assert.match(home, /href="https:\/\/x\.com\/transfigurism"/);
+  assert.match(home, /href="https:\/\/x\.com\/AirmetNoah"/);
   assert.match(home, /href="\/resume\/noah-airmet-resume\.pdf"/);
   assert.match(home, /href="mailto:noah\.airmet@icloud\.com"/);
+  assert.match(home, /href="\/writing\/professional-commitments\/"/);
 });
 
-test("the home page shows CitationBench's published runs, a quotation to check, and Catchword's questions", () => {
-  const home = read("index.html");
-  const bench = JSON.parse(readFileSync(join(root, "src/data/citationbench.json"), "utf8"));
-  assert.ok(bench.runs.length >= 1);
-  for (const run of bench.runs) {
-    assert.ok(home.includes(`data-id="${run.model}"`), `${run.model} row`);
-    assert.ok(run.correct[1] <= run.correct[0] && run.correct[0] <= run.correct[2], `${run.model} interval brackets its mean`);
+test("3D La Sal terrain assets and chosen photos are shipped", () => {
+  for (const file of [
+    "lasal/dem.json",
+    "lasal/dem-hi.json",
+    "lasal/dem-hi.webp",
+    "lasal/wide.json",
+    "lasal/wide-2048.webp",
+    "lasal/wgl-light.webp",
+    "lasal/wgl-more.webp",
+    "lasal/wgl-wide.webp",
+    "lasal/trail.json",
+    "lasal/water.json",
+  ]) {
+    assert.ok(existsSync(join(dist, file)), file);
   }
-  assert.match(home, /id="q"[^>]*>AI risk management is a key component/);
-  const { quotes } = JSON.parse(readFileSync(join(root, "src/data/quotes.json"), "utf8"));
-  assert.ok(quotes.length >= 3);
-  for (const q of quotes) {
-    assert.match(q.href, /^https:\/\/safetypage\.noahairmet\.com\/d\//, `${q.key}: a link to the page`);
-    assert.ok(q.text.match(new RegExp(`\\b${q.slip[0]}\\b`)), `${q.key}: the slipped word is in the text`);
-  }
-  // every question is in the page with its answer, and has its page scan with a highlight on it
-  const { asks } = JSON.parse(readFileSync(join(root, "src/data/asks.json"), "utf8"));
-  assert.ok(asks.length >= 1);
-  const text = home.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
-  for (const a of asks) {
-    for (const part of [a.ask, a.lead, a.quote]) assert.ok(text.includes(part), `${a.key}: ${part.slice(0, 40)}`);
-    assert.match(a.href, /^https:\/\/safetypage\.noahairmet\.com\/d\//, `${a.key}: a link to the page`);
-    assert.ok(existsSync(join(dist, a.page.img)), `${a.key}: ${a.page.img}`);
-    assert.ok(a.page.hl.length >= 1, `${a.key}: a highlight`);
+  for (const img of [
+    "noah-headshot.webp",
+    "tetons-alpenglow.webp",
+    "tetons-pond.webp",
+    "timp-goats-lupine.webp",
+    "timp-goats-scree.webp",
+    "waterski-quail-creek.webp",
+    "ski-park-city.webp",
+    "slot-canyon.webp",
+    "snowmobile.webp",
+  ]) {
+    assert.ok(existsSync(join(dist, `img/${img}`)), `img/${img}`);
   }
 });
 
-// Noah, 2026-11-12: GSA and Pulpit are internal research tools and the clip
-// farms aren't for the site. King Follett and Hymn Parts are for friends.
-// The same day: no line about models rebuilding the site ("way too much
-// explaining the design").
+// Internal/unlisted tools, CitationBench, and AI-slop metadata stay off the site.
 test("only what Noah wants advertised is on the site", () => {
   const files = walk(dist).filter((f) => /\.(html|css|js|xml|txt)$/.test(f) && !f.includes("/bee/"));
   for (const file of files) {
@@ -97,6 +98,8 @@ test("only what Noah wants advertised is on the site", () => {
     assert.doesNotMatch(text, /kingfollett\.|hymns\.noahairmet/i, `${file} must not link unlisted projects`);
     assert.doesNotMatch(text, /pulpit-archive|Gospel Scholar|clipfarm|gleaner/i, `${file} must not advertise internal tools`);
     assert.doesNotMatch(text, /frontier model|Claude Fable|Claude Opus/i, `${file} must not explain how the site was made`);
+    assert.doesNotMatch(text, /CitationBench/i, `${file} must not advertise CitationBench`);
+    assert.doesNotMatch(text, /harness engineer|digital editions|AI governance and GRC/i, `${file} must not use forbidden copy`);
   }
 });
 
@@ -116,7 +119,6 @@ test("security headers allow exactly what the page calls", () => {
   assert.match(headers, /Content-Security-Policy: default-src 'self'/);
   assert.match(headers, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/safetypage-api\.noahairmet\.com;/);
   assert.match(headers, /X-Content-Type-Options: nosniff/);
-  // Katie's app keeps its stricter policy.
   assert.match(headers, /\/bee\/\*\n\s+Content-Security-Policy: script-src 'self'; connect-src 'self'/);
 });
 
@@ -124,30 +126,8 @@ test("styles are external, fonts self-hosted, reduced motion honored", () => {
   const assets = walk(join(dist, "_astro"));
   const css = assets.filter((f) => f.endsWith(".css")).map((f) => readFileSync(f, "utf8")).join("\n");
   assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /prefers-color-scheme:\s*dark/);
-  // the sky: the page's colours follow the sun, and there is no day/night button
-  assert.match(read("boot.js"), /window\.sky/);
-  assert.doesNotMatch(read("index.html"), /id="theme"/);
-  assert.match(read("index.html"), /id="daybar"/);
-  assert.ok(assets.filter((f) => f.endsWith(".woff2")).length >= 3, "the three Geist cuts are self-hosted");
-  assert.match(read("boot.js"), /prefers-reduced-motion/);
-});
-
-test("every mountain has a whole grid and a trail that stays on the model", () => {
-  const { peaks } = JSON.parse(readFileSync(join(root, "src/data/peaks.json"), "utf8"));
-  assert.ok(peaks.length >= 3);
-  const home = read("index.html");
-  for (const p of peaks) {
-    const d = JSON.parse(read(`data/peaks/${p.key}.json`));
-    assert.equal(d.elev.length, d.rows * d.cols, `${p.key}: grid`);
-    assert.ok(d.route.length > 50, `${p.key}: a trail`);
-    // the model is cut round: a point outside the circle would be dropped
-    assert.ok(d.route.every(([u, v]) => Math.hypot(u, v) < 0.5), `${p.key}: trail inside the cut`);
-    const [lu, lv] = d.route[d.route.length - 1];
-    assert.ok(Math.hypot(lu - d.peak[0], lv - d.peak[1]) < 0.02, `${p.key}: trail ends on the summit`);
-    assert.ok(home.includes(`data-key="${p.key}"`), `${p.key}: on the page`);
-  }
-  assert.match(home, /OpenStreetMap contributors/);
+  assert.ok(assets.filter((f) => f.endsWith(".woff2")).length >= 3, "Newsreader and Schibsted Grotesk are self-hosted");
+  assert.doesNotMatch(css, /Instrument Serif/i, "Instrument Serif is banned");
 });
 
 test("rss carries the writing", () => {

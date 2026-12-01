@@ -1,5 +1,6 @@
-/* The share card (/card/): one fixed frame, 1200 by 630, photographed by
-   scripts/card.mjs. Nothing here is seen at any other size. */
+/* The share card (/card/): one fixed 1200x630 frame photographed into
+   public/og/card.png by scripts/card.mjs. */
+
 :root:has(.card) {
   overflow: hidden;
 }
@@ -7,40 +8,69 @@
 :root:has(.card) .skip {
   display: none;
 }
+
 .card {
+  position: relative;
   width: 1200px;
   height: 630px;
-  padding: 64px 72px 60px;
   display: grid;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  background: var(--paper);
 }
-.card .name {
-  font-size: 176px;
+
+.card-art {
+  position: relative;
+  overflow: hidden;
+  background: var(--slate);
 }
-.card .name .ln {
-  animation: none;
+
+.card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
 }
-.card-lede {
-  margin-top: 20px;
-  font-family: var(--serif);
-  font-size: 40px;
-  line-height: 1.1;
-  letter-spacing: -0.012em;
+
+.card-name {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: 94px;
+  font-weight: var(--display-weight);
+  line-height: 0.94;
+  letter-spacing: var(--display-track);
 }
-.card-roles {
+
+.card-foot {
   display: flex;
-  gap: 48px;
-  margin-top: 56px;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule);
-  font-size: 21px;
-  line-height: 1.3;
-  color: var(--ink-2);
-}
-.card-roles li {
-  display: grid;
-}
-.card-roles b {
-  font-weight: 600;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 22px 56px 26px;
+  background: var(--paper);
+  border-top: 1px solid var(--rule-strong);
   color: var(--ink);
+}
+
+.card-lede {
+  font-family: var(--sans);
+  font-size: 26px;
+  font-weight: 450;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.card-domain {
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }

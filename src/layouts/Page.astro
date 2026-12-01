@@ -1,8 +1,7 @@
 ---
-import "../styles/tokens.css";
-import "../styles/base.css";
-import serif from "../fonts/geist-serif.woff2?url";
-import sans from "../fonts/geist.woff2?url";
+import "../styles/theme.css";
+import geist from "../fonts/geist.woff2?url";
+import geistMono from "../fonts/geist-mono.woff2?url";
 import { absoluteUrl, pageTitle, site } from "../site";
 
 interface Props {
@@ -11,11 +10,21 @@ interface Props {
   path?: string;
   noindex?: boolean;
   here?: "home" | "writing";
-  /** An essay: the bar carries how far through it the reader is. */
+  /** Show the top navigation bar (used on inner pages, omitted on full-bleed home and share card). */
+  bar?: boolean;
+  /** An essay: the bar carries a scroll progress line along its bottom edge. */
   reading?: boolean;
 }
 
-const { title, description = site.description, path = "/", noindex = false, here, reading = false } = Astro.props;
+const {
+  title,
+  description = site.description,
+  path = "/",
+  noindex = false,
+  here,
+  bar = true,
+  reading = false,
+} = Astro.props;
 const fullTitle = pageTitle(title);
 ---
 
@@ -24,6 +33,7 @@ const fullTitle = pageTitle(title);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={absoluteUrl(path)} />
@@ -40,27 +50,28 @@ const fullTitle = pageTitle(title);
     <meta property="og:image" content={absoluteUrl(site.card.image)} />
     <meta property="og:image:width" content={String(site.card.width)} />
     <meta property="og:image:height" content={String(site.card.height)} />
-    <meta property="og:image:alt" content="Noah Airmet: development and AI security at Simplicity Group, Lead Technical Fellow, cybersecurity at BYU" />
+    <meta property="og:image:alt" content="Noah Airmet — application security, AI automation, and data pipelines" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@AirmetNoah" />
     <meta name="twitter:image" content={absoluteUrl(site.card.image)} />
-    <meta name="theme-color" content="#ecede8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1a3c" media="(prefers-color-scheme: dark)" />
-    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
-    <script is:inline src="/boot.js" />
+    <meta name="theme-color" content="#f3eee4" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="bar">
-      <nav aria-label="Site">
-        <a class="home" href="/">Noah Airmet</a>
-        <a href="/#work">Work</a>
-        <a href="/writing/" aria-current={here === "writing" ? "page" : undefined}>Writing</a>
-        <a href="/#outside">Outside</a>
-      </nav>
-      <a class="bar-end" href={site.resume}>Résumé</a>
-    </header>
+    {
+      bar && (
+        <header class="bar">
+          <nav aria-label="Site">
+            <a class="home" href="/">Noah Airmet</a>
+            <a href="/#work">Work</a>
+            <a href="/writing/" aria-current={here === "writing" ? "page" : undefined}>Writing</a>
+          </nav>
+          <a class="bar-end" href={site.resume}>Résumé</a>
+        </header>
+      )
+    }
     <slot />
   </body>
 </html>

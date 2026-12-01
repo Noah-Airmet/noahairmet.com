@@ -1,211 +1,217 @@
 ---
-import "../styles/home.css";
-import "../styles/work.css";
 import { getCollection } from "astro:content";
-import bench from "../data/citationbench.json";
-import peaks from "../data/peaks.json";
-import { asks } from "../data/asks";
-import { quotes } from "../data/quotes";
 import Page from "../layouts/Page.astro";
-import Icon from "../components/Icon.astro";
+import "../styles/home.css";
+import { home, pics, prints } from "../data/content";
+import { eps } from "../scripts/figures";
 import { isoDate, longDate, site } from "../site";
 
+const f = home.pipelineFacts;
+const num = (n: number) => n.toLocaleString("en-US");
+const rows = home.rows;
+const RUN_AT = 14;
+const runEp = eps[RUN_AT];
+const outside = [pics.waterski, pics.skiing, pics.goatsScree, pics.slot, pics.snowmobile];
+const strip = [prints.castleton, prints.burro, prints.bigBend];
 const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const measures = [
-  { id: "correct", name: "Correct", says: "The verdict is right, a cited page is a gold page, and code rejects no citation." },
-  { id: "page_precision", name: "Page precision", says: "Of the pages an agent cited, the share that are gold pages." },
-  { id: "quote_fidelity", name: "Quote fidelity", says: "Of the quotations an agent gave, the share whose words are on the page it cited." },
-] as const;
-const half = (v: number[]) => Math.round((v[2] - v[1]) / 2);
-const first = quotes[0];
-// The verdict alone (does the source support the sentence?), on real citing sentences.
-const realLo = Math.min(...bench.runs.map((r) => r.real));
-const realHi = Math.max(...bench.runs.map((r) => r.real));
 ---
 
-<Page here="home">
+<Page here="home" bar={false}>
+  <header class="hero">
+    <div class="hero-frame" id="hero-frame">
+      <img
+        class="hero-poster"
+        src="/img/lasal-aerial-dither.webp"
+        width="1600"
+        height="1000"
+        alt="A three-ink dithered aerial print of the La Sal Mountains, Castle Valley, and the Colorado River"
+        draggable="false"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="pins" id="pins" aria-hidden="true"></div>
+    </div>
+    <nav class="hero-nav" id="hero-nav" aria-label="Links">
+      <a href="#work">Work</a>
+      <a href="/writing/">Writing</a>
+      <a href={site.resume}>Résumé</a>
+      <a href={`mailto:${site.email}`}>Email</a>
+    </nav>
+    <h1 class="name"><span>Noah</span> <span>Airmet</span></h1>
+    <div class="hero-foot">
+      <p class="hero-cap">
+        <span id="cap-title">The La Sal Mountains</span>
+        <span id="cap-meta" class="dim">315° NW · 43 km out</span>
+        <span class="dim">Drag to orbit</span>
+      </p>
+      <div class="hero-controls">
+        <button type="button" class="hero-toggle" id="btn-tags" aria-pressed="true">Tags</button>
+        <button type="button" class="hero-toggle" id="btn-orbit" aria-pressed="true">Orbit</button>
+      </div>
+    </div>
+  </header>
+
   <main id="main">
-    <section class="hero" id="top">
-      <h1 class="name" id="name" aria-label="Noah Airmet">
-        <span class="ln">Noah Airmet</span>
-      </h1>
+    <section class="say">
+      <div class="say-text">
+        <p class="kicker">Provo, Utah</p>
+        <p class="statement">{home.statement}</p>
+        {home.where && <p class="where">{home.where}</p>}
+      </div>
+      <figure class="portrait-wrap">
+        <div class="window portrait">
+          <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
+        </div>
+        <figcaption class="portrait-cap">Noah Airmet · {pics.headshot.caption}</figcaption>
+      </figure>
+    </section>
 
-      <p class="lede" id="lede">I’m working toward a career securing and governing AI systems.</p>
+    <section class="ledger-wrap" id="work" aria-labelledby="h-work">
+      <div class="section-head">
+        <h2 id="h-work" class="kicker">Selected work</h2>
+        <span class="section-note">2025 — 2026</span>
+      </div>
+      <div class="ledger">
+        {
+          rows.map((r, i) => {
+            const head = (
+              <>
+                <span class="r-name">{r.name}</span>
+                <span class="r-kind">{r.kind}</span>
+                <span class="r-role">
+                  {r.role}
+                  {r.since && <span class="dim">{r.since}</span>}
+                </span>
+                <span class="r-what">{r.what}</span>
+              </>
+            );
+            if (!r.detail) return <div class="row row-flat"><div class="row-head">{head}<span class="r-x" /></div></div>;
+            return (
+              <details class="row" name="work" open={i === 0}>
+                <summary class="row-head">{head}<span class="r-x" aria-hidden="true" /></summary>
+                <div class="row-body">
+                  {(r.detail === "simplicity" || r.detail === "fellowship") && (
+                    <>
+                      <div class="prose">
+                        {r.body.map((t) => <p>{t}</p>)}
+                        {r.links && (
+                          <p class="prose-links">
+                            {r.links.map((l) => <a href={l.href}>{l.label}</a>)}
+                          </p>
+                        )}
+                      </div>
+                      <dl class="counts">
+                        {r.pairs?.map((c) => (
+                          <div>
+                            <dt>{c.k}</dt>
+                            <dd>{c.v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )}
 
-      <div class="about">
-        <ul class="roles">
-          <li>
-            <span>Development and AI Security</span>
-            <a href={site.simplicity}>Simplicity Group</a>
-            <p class="what">Pen test remediation, SOC 2 compliance, AI vendor risk</p>
-          </li>
-          <li>
-            <span>Lead Technical Fellow</span>
-            <a href={site.mta}>@transfigurism</a>
-          </li>
-          <li>
-            <span>Cybersecurity, class of 2028</span>
-            <a href={site.byu}>BYU</a>
-          </li>
-        </ul>
-        <nav class="links" aria-label="Elsewhere">
-          <a href={site.resume}><Icon name="file" />Résumé</a>
-          <a href={`mailto:${site.email}`}><Icon name="mail" />Email</a>
-          <a class="mark" href={site.github} aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
-          <a class="mark" href={site.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
-          <a class="mark" href={site.x} aria-label="X" title="X"><Icon name="x" /></a>
-        </nav>
+                  {r.detail === "pipeline" && (
+                    <>
+                      <div class="prose">
+                        {r.body.map((t) => <p>{t}</p>)}
+                      </div>
+                      <div class="run s1 s2 s3" id="run" data-start={RUN_AT}>
+                        <div class="run-steps" id="run-steps" role="radiogroup" aria-label="Stage">
+                          {["Signal", "Scored", "Cut", "Approved"].map((t, j) => (
+                            <button type="button" role="radio" aria-checked={j === 3 ? "true" : "false"} tabindex={j === 3 ? 0 : -1} data-step={j}>{t}</button>
+                          ))}
+                        </div>
+                        <dl class="run-list run-tally" id="run-tally">
+                          <div class="at1"><dt><i class="sw sw-scored" />Scored</dt><dd data-k="scored">{runEp.cands.length}</dd></div>
+                          <div class="at2"><dt><i class="sw sw-cut" />Cut</dt><dd data-k="cut">{runEp.cands.filter((c) => c.cut).length}</dd></div>
+                          <div class="at3"><dt><i class="sw sw-approved" />Approved</dt><dd data-k="approved">{runEp.cands.filter((c) => c.cut && c.review === "approved").length}</dd></div>
+                          <div class="at3"><dt><i class="sw sw-passed" />Turned down</dt><dd data-k="passed">{runEp.cands.filter((c) => c.cut && c.review !== "approved").length}</dd></div>
+                        </dl>
+                        <div class="run-plot" id="run-plot">
+                          <div class="run-tip" id="run-tip" hidden>
+                            <dl>
+                              <div><dt>Score</dt><dd data-k="score" /></div>
+                              <div><dt>Starts</dt><dd data-k="starts" /></div>
+                              <div><dt>Length</dt><dd data-k="length" /></div>
+                              <div class="tip-state"><dt>State</dt><dd data-k="state" /></div>
+                            </dl>
+                          </div>
+                        </div>
+                        <dl class="run-list run-ep" id="run-ep">
+                          <div><dt>Episode</dt><dd data-k="episode">{RUN_AT + 1} of {eps.length}</dd></div>
+                        </dl>
+                        <dl class="run-list run-facts" id="run-facts">
+                          <div><dt>Length</dt><dd data-k="length">{Math.round(runEp.dur / 60)} min</dd></div>
+                          <div><dt>Comments</dt><dd data-k="comments">{num(runEp.comments)}</dd></div>
+                          <div><dt>Timestamps in comments</dt><dd data-k="stamped">{num(runEp.stamped)}</dd></div>
+                          <div><dt>Words</dt><dd data-k="words">{num(runEp.words)}</dd></div>
+                        </dl>
+                        <div class="run-eps" id="run-eps" role="radiogroup" aria-label="Episode" />
+                        <p class="run-all-name" id="run-all-name">All {f.episodes} episodes</p>
+                        <dl class="run-list run-all" aria-labelledby="run-all-name">
+                          <div><dt>Scored</dt><dd>{f.scored}</dd></div>
+                          <div><dt>Cut</dt><dd>{f.cut}</dd></div>
+                          <div><dt>Approved</dt><dd>{f.approved}</dd></div>
+                          <div><dt>Turned down</dt><dd>{f.passed}</dd></div>
+                        </dl>
+                      </div>
+                      <figure class="chart">
+                        <dl class="pairs readout" aria-live="off">
+                          <div><dt>Day</dt><dd id="d-day">27 Nov</dd></div>
+                          <div><dt>Views</dt><dd id="d-views">0</dd></div>
+                          <div><dt>Running total</dt><dd id="d-cum">0</dd></div>
+                        </dl>
+                        <div id="daily" class="chart-host" />
+                        <figcaption>
+                          <span>{home.chart.caption}</span>
+                          <span class="dim">{home.chart.source}</span>
+                        </figcaption>
+                      </figure>
+                    </>
+                  )}
+
+                  {r.detail === "lasal" && (
+                    <>
+                      <div class="prose">
+                        {r.body.map((t) => <p>{t}</p>)}
+                        {r.links && (
+                          <p class="prose-links">
+                            {r.links.map((l) => <a href={l.href}>{l.label}</a>)}
+                          </p>
+                        )}
+                      </div>
+                      <div class="strip">
+                        {strip.map((p) => (
+                          <figure>
+                            <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
+                            <figcaption>{p.caption}</figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </details>
+            );
+          })
+        }
       </div>
     </section>
 
-    <div id="work">
-      <section class="proj" id="citationbench" aria-labelledby="cb-h">
-        <header class="proj-head">
-          <h2 class="title" id="cb-h">CitationBench</h2>
-          <p class="say pitch">
-            Agents cite sources in everything they write now. Give one a real library and it stops inventing them, but
-            they still misread the source at an alarming rate. On real citations from published papers the agents we
-            ran were right {realLo} to {realHi}% of the time.
-          </p>
-          <nav class="proj-links" aria-label="CitationBench">
-            <a href={site.citationbench}>Leaderboard</a>
-            <a href={`${site.safetypage}/r`}>Replays</a>
-            <a href={`${site.safetypageRepo}/tree/main/citationbench`}>Method</a>
-          </nav>
-        </header>
-
-        <div class="stage bench-stage" data-tilt>
-          <figure class="slab check" id="check" data-depth="1">
-            <blockquote class="q-wrap">
-              <p class="q" id="q" spellcheck="false" aria-label="A quotation to check. Edit it.">{first.text}</p>
-              <div class="q-marks" id="q-marks" aria-hidden="true"></div>
-            </blockquote>
-            <figcaption class="check-foot">
-              <output class="verdict" id="verdict" data-v="ok" for="q"><i></i><span>On the page</span></output>
-              <a class="src" id="q-src" href={first.href}>{first.source}</a>
-              <button class="next" id="q-next" type="button"><span>Another</span><i class="timer" aria-hidden="true"></i></button>
-              <span class="why" id="q-why"></span>
-            </figcaption>
-          </figure>
-
-          <figure class="slab bench" id="bench" data-depth="1.7" aria-labelledby="bench-says">
-            <div class="seg" role="group" aria-label="Measure">
-              {
-                measures.map((m, i) => (
-                  <button type="button" data-m={m.id} data-says={m.says} aria-pressed={i === 0 ? "true" : "false"}>
-                    {m.name}
-                  </button>
-                ))
-              }
-            </div>
-            <ol class="rows">
-              {
-                bench.runs.map((r) => (
-                  <li
-                    class="row"
-                    data-id={r.model}
-                    data-correct={r.correct.join(" ")}
-                    data-page_precision={r.page_precision.join(" ")}
-                    data-quote_fidelity={r.quote_fidelity.join(" ")}
-                  >
-                    <div class="who">
-                      <b>{r.model}</b>
-                      <span>{r.agent}</span>
-                    </div>
-                    <div class="track">
-                      <i class="fill" />
-                      <i class="ci" />
-                      <span class="val">
-                        <b>{Math.round(r.correct[0])}</b>
-                        <i>±{half(r.correct)}</i>
-                      </span>
-                    </div>
-                  </li>
-                ))
-              }
-            </ol>
-            <figcaption class="says" id="bench-says">{measures[0].says}</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="proj" id="catchword" aria-labelledby="cw-h">
-        <header class="proj-head">
-          <h2 class="title" id="cw-h">Catchword</h2>
-          <p class="say pitch">
-            AI safety guidance comes out faster than anybody can read it, and agents are the ones quoting it now.
-            Catchword is your entire library of safety documentation and AI policy writing, built to help you stay on
-            top of it and in the loop.
-          </p>
-          <p class="points-head">
-            A chatbot with web search can find many of the same documents, but Catchword is built for professionals
-            because:
-          </p>
-          <ul class="points">
-            <li>
-              <b>Cited to the page</b>
-              <span>A citation opens the exact page, with the quoted words marked.</span>
-            </li>
-            <li>
-              <b>Quotes checked</b>
-              <span>Each quote is compared word for word with the page it cites.</span>
-            </li>
-            <li>
-              <b>Every version kept</b>
-              <span>Drafts and revisions stay separate sources. Ten versions of Anthropic’s Responsible Scaling Policy.</span>
-            </li>
-            <li>
-              <b>One library</b>
-              <span>13,898 documents: papers, system cards, safety frameworks, government guidance, evaluator reports.</span>
-            </li>
-          </ul>
-          <nav class="proj-links" aria-label="Catchword">
-            <a href={site.safetypage}>Library</a>
-            <a href={site.safetypageRepo}>GitHub</a>
-          </nav>
-        </header>
-
-        <div class="stage ask-stage" data-tilt>
-          <a class="slab sheet" id="sheet" data-depth="1" href={asks[0].href} aria-label="The cited page, on Catchword">
-            <span class="sheet-in" id="sheet-in">
-              <img id="sheet-img" src={asks[0].page.img} width={asks[0].page.w} height={asks[0].page.h} alt={`${asks[0].title}, the cited page`} />
-            </span>
-          </a>
-
-          <figure class="slab ask" id="ask" data-depth="1.7">
-            <div class="ask-set">
-              {
-                asks.map((a, i) => (
-                  <div class:list={["ask-item", { on: i === 0 }]}>
-                    <p class="ask-q">
-                      <span class="ask-text"><span class="ask-typed">{a.ask}</span><span class="ask-rest" /></span>
-                      <i class="ask-send" aria-hidden="true">↵</i>
-                    </p>
-                    <p class="ask-lead">{a.lead}</p>
-                    <blockquote class="ask-quote" cite={a.href}>{a.quote}</blockquote>
-                  </div>
-                ))
-              }
-            </div>
-            <figcaption class="check-foot">
-              <output class="verdict" id="ask-verdict" data-v="ok"><i></i><span>On the page</span></output>
-              <a class="src" id="ask-src" href={asks[0].href}>{asks[0].source}</a>
-              <button class="next" id="ask-next" type="button"><span>Another</span><i class="timer" aria-hidden="true"></i></button>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-    </div>
-
-    <section class="writing" id="writing" aria-labelledby="w-h">
-      <h2 class="title" id="w-h">Writing</h2>
-      <ol class="notes">
+    <section class="writing-band" id="writing" aria-labelledby="h-writing">
+      <div class="section-head">
+        <h2 id="h-writing" class="kicker">Writing</h2>
+        <span class="section-note">{notes.length} {notes.length === 1 ? "entry" : "entries"}</span>
+      </div>
+      <ol class="note-list">
         {
           notes.map((n) => (
             <li>
               <a href={`/writing/${n.id}/`}>
                 <span class="note-title">{n.data.title}</span>
-                <time datetime={isoDate(n.data.date)}>{longDate(n.data.date)}</time>
+                <time class="note-date" datetime={isoDate(n.data.date)}>{longDate(n.data.date)}</time>
+                <span class="note-desc">{n.data.description}</span>
               </a>
             </li>
           ))
@@ -213,71 +219,50 @@ const realHi = Math.max(...bench.runs.map((r) => r.real));
       </ol>
     </section>
 
-    <section class="outside" id="outside" aria-labelledby="o-h">
-      <h2 id="o-h" class="sr">Outside</h2>
-      <figure class="peak">
-        <canvas id="peak" role="img" aria-label="A Utah mountain as stacked contour lines, with a trail drawn on it"></canvas>
-        <figcaption>
-          <span class="peak-name" id="peak-name">Mount Timpanogos</span>
-          <span class="peak-meta" id="peak-meta">{peaks.peaks[0].trail}, {peaks.peaks[0].trail_mi.toFixed(1)} mi</span>
-        </figcaption>
-        <div class="seg peaks" id="peaks" role="group" aria-label="Mountain" hidden>
-          {
-            peaks.peaks.map((p, i) => (
-              <button type="button" data-key={p.key} data-name={p.name} aria-pressed={i === 0 ? "true" : "false"}>
-                {p.name.replace(/^Mount /, "")}
-              </button>
-            ))
-          }
+    <section class="outside" id="outside" aria-labelledby="h-out">
+      <div class="section-head">
+        <h2 id="h-out" class="kicker">Outside</h2>
+        <span class="section-note">Utah &amp; Wyoming</span>
+      </div>
+      <figure class="bleed">
+        <div class="window">
+          <img src={pics.tetonsPond.src} width={pics.tetonsPond.w} height={pics.tetonsPond.h} alt={pics.tetonsPond.alt} loading="lazy" decoding="async" />
         </div>
-        <small class="credit">
-          Elevation: U.S. Geological Survey, 3D Elevation Program. Trails
-          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.
-        </small>
+        <figcaption>{pics.tetonsPond.caption}</figcaption>
       </figure>
+      <div class="five">
+        {
+          outside.map((p) => (
+            <figure>
+              <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact" class="kicker">Contact</h2>
+      <p class="statement">{home.contact}</p>
+      <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <ul class="links">
+        <li><a href={site.resume}>Résumé</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+        <li><a href={site.x}>X</a></li>
+      </ul>
     </section>
   </main>
 
-  <section class="sky" id="sky" aria-label="The time of day in Provo" hidden>
-    <div class="day-head">
-      <span class="day-where">Provo</span>
-      <b id="day-time"></b>
-      <span id="day-what"></span>
-      <button class="day-now" id="day-now" type="button" hidden>Now</button>
-    </div>
-    <div
-      class="daybar"
-      id="daybar"
-      role="slider"
-      tabindex="0"
-      aria-label="Time of day in Provo, Utah"
-      aria-valuemin="0"
-      aria-valuemax="1439"
-      aria-valuenow="720"
-    >
-      <div class="day-strip"></div>
-      <i class="day-mark"></i>
-      <div class="day-scale" aria-hidden="true">
-        <span class="day-hour h0">12 AM</span>
-        <span class="day-hour h6">6</span>
-        <span class="day-hour h12">Noon</span>
-        <span class="day-hour h18">6</span>
-        <span class="day-hour h24">12 AM</span>
-      </div>
-    </div>
-  </section>
-
-  <footer class="colophon">
-    <a class="col-mail" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
-    <nav class="links" aria-label="Contact">
-      <a href={site.resume}><Icon name="file" />Résumé</a>
-      <a class="mark" href={site.github} aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
-      <a class="mark" href={site.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
-      <a class="mark" href={site.x} aria-label="X" title="X"><Icon name="x" /></a>
-    </nav>
+  <footer class="end">
+    <p class="end-meta">
+      <span>38.4385° N, 109.2292° W · La Sal Mountains, Utah</span>
+      <span><a href={site.lasal}>La Sal Institute</a> · Terrain: USGS 3DEP, © OpenStreetMap</span>
+    </p>
   </footer>
-</Page>
 
-<script>
-  import "../board/main.ts";
-</script>
+  <script>
+    import "../scripts/home.ts";
+  </script>
+</Page>

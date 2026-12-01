@@ -23,8 +23,11 @@
 /media/*
   Cache-Control: public, max-age=86400
 
-/pages/*
+/img/*
   Cache-Control: public, max-age=86400
 
-/boot.js
-  Cache-Control: public, max-age=3600
+/lasal/*
+  Cache-Control: public, max-age=86400
+
+/pages/*
+  Cache-Control: public, max-age=86400

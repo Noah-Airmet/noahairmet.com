@@ -1,21 +1,17 @@
 ---
-import "../styles/home.css";
+import "../styles/prose.css";
 import Page from "../layouts/Page.astro";
 ---
 
 <Page title="Not found" noindex>
-  <main id="main">
-    <section class="hero" id="top">
-      <h1 class="name" id="name" aria-label="Not here">
-        <span class="ln">Not here</span>
-      </h1>
-      <p class="lede">Nothing lives at this address.</p>
-      <div class="about">
-        <nav class="links" aria-label="Elsewhere">
-          <a href="/">Home</a>
-          <a href="/writing/">Writing</a>
-        </nav>
-      </div>
-    </section>
+  <main id="main" class="read-page">
+    <header class="article-head">
+      <h1 class="page-title">Not here</h1>
+      <p class="article-lede">Nothing lives at this address.</p>
+    </header>
+    <nav class="back-links" aria-label="Elsewhere">
+      <a href="/">Home</a>
+      <a href="/writing/">Writing</a>
+    </nav>
   </main>
 </Page>

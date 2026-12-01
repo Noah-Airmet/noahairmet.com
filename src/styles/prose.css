@@ -1,59 +1,160 @@
-/* ---- reading pages: an essay, the list of them */
-.page {
-  padding: calc(var(--bar) + var(--s-8)) var(--gutter) var(--s-9);
+/* Reading pages (/writing/, /writing/[slug]/, /404) in Geist + Geist Mono. */
+
+.read-page {
+  max-width: 780px;
+  padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(80px, 10vw, 140px);
 }
+
 .page-title {
-  max-width: 12em;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
+
 .article-head {
   display: grid;
-  gap: var(--s-5);
-  margin-bottom: var(--s-8);
+  gap: 16px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+  padding-bottom: clamp(24px, 3vw, 36px);
+  border-bottom: 1px solid var(--rule);
 }
+
+.article-lede {
+  max-width: 38ch;
+  font-family: var(--sans);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.42rem);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
 .article-head time {
-  font-size: var(--t-sm);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  letter-spacing: var(--mono-track);
+  text-transform: uppercase;
   color: var(--ink-2);
 }
-.prose {
+
+.essay {
   max-width: 62ch;
-  font-family: var(--serif);
-  font-size: var(--t-read);
-  line-height: 1.55;
-}
-.prose > * + * {
-  margin-top: 1.1em;
-}
-.prose h2 {
-  margin-top: 2.2em;
   font-family: var(--sans);
-  font-size: var(--t-body);
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-size: clamp(1.02rem, 0.98rem + 0.18vw, 1.12rem);
+  line-height: 1.68;
 }
-.prose h2 + * {
-  margin-top: 0.5em;
+
+.essay > * + * {
+  margin-top: 1.15em;
 }
-.prose hr {
+
+.essay h2 {
+  margin-top: 2.3em;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.essay h2 + * {
+  margin-top: 0.65em;
+}
+
+.essay hr {
   width: 3rem;
   height: 1px;
-  margin: 2.4em 0;
+  margin: 2.5em 0;
   border: 0;
-  background: var(--ink-3);
+  background: var(--rule-strong);
 }
-.prose em {
+
+.essay em {
   font-style: italic;
+  color: var(--ink-2);
 }
-.prose ul,
-.prose ol {
-  padding-left: 1.2em;
+
+.essay ul,
+.essay ol {
+  padding-left: 1.3em;
   list-style: revert;
 }
-.prose blockquote {
-  margin: 0;
+
+.essay blockquote {
   padding-left: 1.2em;
-  border-left: 2px solid var(--guide);
+  border-left: 2px solid var(--sand);
+  color: var(--ink-2);
 }
-.page .writing-list {
-  margin-top: var(--s-7);
+
+.writing-list {
+  margin-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--rule);
+}
+
+.writing-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.writing-list a {
+  display: grid;
+  gap: 8px;
+  padding: 20px 12px;
+  margin: 0 -12px;
+  text-decoration: none;
+  transition: background-color 140ms var(--ease);
+}
+
+.writing-list a:hover {
+  background: var(--raised);
+}
+
+.writing-list a:hover .w-title {
+  color: var(--sand);
+}
+
+.w-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+
+.w-title {
+  font-family: var(--sans);
+  font-size: clamp(1.32rem, 1.08rem + 0.65vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  transition: color 140ms var(--ease);
+}
+
+.w-head time {
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  letter-spacing: var(--mono-track);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.w-desc {
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.52;
+}
+
+.back-links {
+  display: flex;
+  gap: 24px;
+  margin-top: 32px;
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  letter-spacing: var(--mono-track);
+  text-transform: uppercase;
 }

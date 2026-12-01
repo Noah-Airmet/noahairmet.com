@@ -1,0 +1,280 @@
+/* Cartographic Paper theme for noahairmet.com:
+   Three flat archival inks matching the 3D Bayer-dithered La Sal Mountains
+   (#F3EEE4 paper, #303B48 slate, #A05B47 sandstone) with self-hosted
+   Geist (variable + italic) and Geist Mono. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f3eee4;
+  --ground: #f3eee4;
+  --raised: #eae3d4;
+  --sunk: #e1d8c6;
+  --slate: #303b48;
+  --ink: #242e3a;
+  --ink-2: #525f6d;
+  --ink-3: #b3ac9e;
+  --rule: #303b4826;
+  --rule-strong: #303b4852;
+  --sand: #a05b47;
+  --glow: #a05b47;
+
+  --display: "Geist", system-ui, sans-serif;
+  --display-weight: 540;
+  --display-track: -0.044em;
+  --display-line: 0.94;
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --mono-size: 0.72rem;
+  --mono-track: 0.08em;
+
+  --gutter: clamp(16px, 3.6vw, 56px);
+  --plate: clamp(12px, 1.6vw, 24px);
+  --r: 0px;
+  --bar: 56px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.03125rem;
+  line-height: 1.56;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--ground);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+dt,
+ol,
+ul,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--sand);
+  color: var(--paper);
+}
+
+main a,
+footer a {
+  text-decoration-line: underline;
+  text-decoration-color: var(--sand);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  transition: color 140ms var(--ease);
+}
+
+main a:hover,
+footer a:hover {
+  color: var(--sand);
+}
+
+.dim {
+  color: var(--ink-2);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--slate);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  letter-spacing: var(--mono-track);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- inner-page top bar (writing, essays, 404) ------------------------- */
+header.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-bottom: 1px solid var(--rule);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+header.bar nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -8px;
+}
+header.bar a {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  font-weight: 500;
+  letter-spacing: var(--mono-track);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms var(--ease), background-color 140ms var(--ease);
+}
+header.bar a:hover,
+header.bar a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--raised);
+}
+header.bar .home {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  color: var(--ink);
+}
+header.bar .bar-end {
+  margin-right: -10px;
+}
+
+/* ---- cross-document transitions & reading progress --------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  header.bar {
+    view-transition-name: bar;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
+  }
+  @supports (animation-timeline: scroll()) {
+    [data-reading] header.bar::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 2px;
+      background: var(--sand);
+      transform-origin: 0 50%;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes read-progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
