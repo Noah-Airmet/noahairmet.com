@@ -277,7 +277,11 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
     <div class="end-print">
       <img src={prints.night.src} width={prints.night.w} height={prints.night.h} alt={prints.night.alt} loading="lazy" decoding="async" />
     </div>
-    <p><span>{prints.night.caption}</span> <a href={site.lasal}>La Sal Institute</a></p>
+    <p>
+      <span>{prints.night.caption}</span>
+      <a href={site.lasal}>La Sal Institute</a>
+      <span class="dim">Terrain: USGS 3DEP, © OpenStreetMap contributors</span>
+    </p>
   </footer>
 
   <script>

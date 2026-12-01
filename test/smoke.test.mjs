@@ -59,11 +59,20 @@ test("the home page says who Noah is in real text, and how to reach him", () => 
   assert.match(home, /href="\/writing\/professional-commitments\/"/);
 });
 
-test("live La Sal WebGL block atlases and chosen photos are shipped", () => {
-  for (const dir of ["arches", "arches-up", "night"]) {
-    for (const ch of ["a", "b", "c", "d"]) {
-      assert.ok(existsSync(join(dist, `img/views/${dir}/${ch}.webp`)), `img/views/${dir}/${ch}.webp`);
-    }
+test("3D La Sal terrain assets and chosen photos are shipped", () => {
+  for (const file of [
+    "lasal/dem.json",
+    "lasal/dem-hi.json",
+    "lasal/dem-hi.webp",
+    "lasal/wide.json",
+    "lasal/wide-2048.webp",
+    "lasal/wgl-light.webp",
+    "lasal/wgl-more.webp",
+    "lasal/wgl-wide.webp",
+    "lasal/trail.json",
+    "lasal/water.json",
+  ]) {
+    assert.ok(existsSync(join(dist, file)), file);
   }
   for (const img of [
     "noah-headshot.webp",

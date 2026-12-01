@@ -8,11 +8,11 @@ static assets by the Worker `noahairmet-com` (`noahairmet.com` and `www`).
 ## Structure
 
 - **Home (`src/pages/index.astro`, `src/styles/home.css`, `src/data/content.ts`):**
-  - Full-bleed hero with 4 selectable views: two La Sal Institute woodblock
-    prints rendered live in WebGL2 over depth-layer atlases (`src/scripts/print.ts`,
-    `src/data/views.json`, `public/img/views/`) plus Noah's Tetons alpenglow and
-    Mount Timpanogos mountain goats photos. Leaving the hero clips it into a
-    rounded window via CSS scroll-driven animation.
+  - Full-bleed hero with 4 selectable views: two live 3D La Sal Institute
+    woodblock views (Three.js CDLOD terrain from real 15 m USGS 3DEP DEM in
+    `src/scripts/lasal/world.js` and `public/lasal/`, click-and-drag 3D look-around)
+    plus Noah's Tetons alpenglow and Mount Timpanogos mountain goats photos.
+    Leaving the hero clips it into a rounded window via CSS scroll-driven animation.
   - Statement + Noah's headshot portrait.
   - Expandable work ledger (`<details name="work">`): Simplicity Group,
     `@transfigurism`, Media analytics pipeline (with interactive episode signal

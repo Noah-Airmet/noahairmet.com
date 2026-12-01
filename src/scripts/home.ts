@@ -59,9 +59,9 @@ if (hero && picker) {
   });
 }
 
-// the two La Sal prints, rendered live over their stills once the page is done
+// the live 3D La Sal terrain, loaded once the page itself is done
 if (hero && !still.matches) {
-  const live = () => void import("./print").catch(() => undefined);
+  const live = () => void import("./lasal/world.js").catch(() => undefined);
   if (document.readyState === "complete") live();
   else addEventListener("load", live, { once: true });
 }

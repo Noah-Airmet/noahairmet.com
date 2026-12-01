@@ -1,0 +1,114 @@
+[
+ {
+  "name": "Mount Peale",
+  "kind": "peak",
+  "u": 0.8146,
+  "v": 0.81446,
+  "elev_m": 3874,
+  "elev_ft": 12709
+ },
+ {
+  "name": "Mount Mellenthin",
+  "kind": "peak",
+  "u": 0.80458,
+  "v": 0.7556,
+  "elev_m": 3854,
+  "elev_ft": 12645
+ },
+ {
+  "name": "Mount Tukuhnikivatz",
+  "kind": "peak",
+  "u": 0.75018,
+  "v": 0.8119,
+  "elev_m": 3808,
+  "elev_ft": 12493
+ },
+ {
+  "name": "Mount Waas",
+  "kind": "peak",
+  "u": 0.81747,
+  "v": 0.57454,
+  "elev_m": 3759,
+  "elev_ft": 12333
+ },
+ {
+  "name": "Manns Peak",
+  "kind": "peak",
+  "u": 0.8282,
+  "v": 0.63212,
+  "elev_m": 3734,
+  "elev_ft": 12252
+ },
+ {
+  "name": "South Mountain",
+  "kind": "peak",
+  "u": 0.74732,
+  "v": 0.90339,
+  "elev_m": 3599,
+  "elev_ft": 11809
+ },
+ {
+  "name": "Warner Lake",
+  "kind": "lake",
+  "u": 0.71771,
+  "v": 0.62045,
+  "elev_m": 2868,
+  "elev_ft": 9409
+ },
+ {
+  "name": "Castle Valley",
+  "kind": "valley",
+  "u": 0.45833,
+  "v": 0.35781,
+  "elev_m": 1461,
+  "elev_ft": 4792
+ },
+ {
+  "name": "Castleton Tower",
+  "kind": "tower",
+  "u": 0.52542,
+  "v": 0.30705,
+  "elev_m": 1931,
+  "elev_ft": 6337
+ },
+ {
+  "name": "Porcupine Rim",
+  "kind": "rim",
+  "u": 0.5,
+  "v": 0.4412,
+  "elev_m": 2066,
+  "elev_ft": 6777
+ },
+ {
+  "name": "Moab",
+  "kind": "town",
+  "u": 0.14625,
+  "v": 0.49287,
+  "elev_m": 1227,
+  "elev_ft": 4027
+ },
+ {
+  "name": "Colorado River",
+  "kind": "river",
+  "u": 0.18125,
+  "v": 0.40046,
+  "elev_m": 1208,
+  "elev_ft": 3963
+ },
+ {
+  "name": "Spanish Valley",
+  "kind": "valley",
+  "u": 0.3125,
+  "v": 0.66732,
+  "elev_m": 1441,
+  "elev_ft": 4726
+ },
+ {
+  "name": "Burro Pass",
+  "kind": "pass",
+  "u": 0.81859,
+  "v": 0.65996,
+  "elev_m": 3407,
+  "elev_ft": 11177
+ }
+]
