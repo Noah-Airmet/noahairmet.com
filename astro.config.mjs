@@ -6,8 +6,8 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   output: "static",
   site: "https://noahairmet.com",
-  // the share card's stage is a page, but not one to list
-  integrations: [sitemap({ filter: (page) => !page.endsWith("/card/") })],
+  // the share card's stage is a page, but not one to list; nor are the redesign prototypes
+  integrations: [sitemap({ filter: (page) => !page.endsWith("/card/") && !page.includes("/proto/") })],
   devToolbar: { enabled: false },
   build: {
     // The CSP allows only same-origin files: no inline styles or scripts.

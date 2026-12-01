@@ -1,0 +1,829 @@
+/* Prototype B, "The run".
+   The colours are his mountains at dusk: snow in shadow for the ground, slate
+   for ink, dusk violet for the signal. Alpenglow means one thing only: a
+   person approved it. One family, Archivo, worked through its width: wide for
+   what he says, condensed for values (in place of a monospace). Things are
+   separated by tone and space; there are no rules or borders. */
+
+[data-proto="b"] {
+  --ground: #eceaf2;
+  --raised: #f6f5fa;
+  --sunk: #e0ddea;
+  --ink: #222a3d;
+  --ink-2: #222a3db3;
+  --violet: #6f6aa6;
+  --violet-pale: #c7c4db;
+  --glow: #e8623a;
+
+  --gutter: clamp(16px, 4vw, 56px);
+  --r: 16px;
+  --pad: 4px;
+  --r-in: calc(var(--r) - var(--pad) - 4px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t: 200ms;
+
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 106.25%;
+  line-height: 1.5;
+}
+
+[data-proto="b"] body {
+  background: var(--ground);
+}
+
+/* condensed figures: the voice of every value and axis */
+[data-proto="b"] .num {
+  font-stretch: 75%;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.005em;
+}
+
+[data-proto="b"] :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[data-proto="b"] ::selection {
+  background: var(--violet-pale);
+}
+
+/* Everything below is nested under the page's own attribute, so none of it
+   can touch another prototype. */
+[data-proto="b"] {
+  /* ---- the bar ------------------------------------------------------------ */
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding-inline: var(--gutter);
+  }
+  .bar .who {
+    font-stretch: 112%;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .bar nav {
+    display: flex;
+    gap: 2px;
+    margin-right: -12px;
+  }
+  .plate {
+    padding: 7px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .plate:hover {
+    background: var(--sunk);
+  }
+
+  main {
+    padding-inline: var(--gutter);
+  }
+  main p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+  main a:not(.plate, .page, .who) {
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  h2 {
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    margin-bottom: 16px;
+  }
+
+  /* name and value on one line; the name is quieter */
+  dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  dt {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+  dd {
+    font-size: 1rem;
+  }
+
+  /* a swatch is a small square of the mark it names */
+  .sw {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 7px;
+    border-radius: 3px;
+    background: var(--violet);
+  }
+  .sw-scored,
+  .sw-scored-o {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--violet);
+  }
+  .sw-approved {
+    background: var(--glow);
+  }
+  .sw-passed {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  /* ---- the run ------------------------------------------------------------- */
+
+  .run {
+    padding-top: clamp(12px, 2.4vw, 28px);
+  }
+  .run h1 {
+    max-width: 27em;
+    font-stretch: 112%;
+    font-weight: 560;
+    font-size: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .deck {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-top: clamp(24px, 3.2vw, 40px);
+  }
+
+  /* the stages: a sunk track, the chosen one raised. Nothing slides. */
+  .steps {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: var(--pad);
+    border-radius: 14px;
+    background: var(--sunk);
+  }
+  .steps button {
+    height: 36px;
+    padding-inline: 18px;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .steps button:hover {
+    color: var(--ink);
+  }
+  .steps button[aria-checked="true"] {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+  }
+  .tally > div {
+    opacity: 0.32;
+  }
+  .run.s1 .tally .at1,
+  .run.s2 .tally .at2,
+  .run.s3 .tally .at3 {
+    opacity: 1;
+  }
+  .tally dt {
+    display: flex;
+    align-items: center;
+  }
+  /* before anything is cut, every scored moment is a solid block */
+  .run:not(.s2) .tally .sw-scored {
+    background: var(--violet);
+  }
+
+  .plot {
+    position: relative;
+    margin-top: 14px;
+    min-height: 376px;
+  }
+  .ridge {
+    display: block;
+    overflow: visible;
+  }
+  .ridge .area {
+    fill: var(--violet);
+  }
+  .run.s1 .ridge .area {
+    fill: var(--violet-pale);
+  }
+  .ridge .lane {
+    fill: var(--sunk);
+  }
+  .ridge .axis text,
+  .bars .axis text {
+    fill: var(--ink-2);
+    font-size: 12.5px;
+    font-stretch: 75%;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* a moment: its slice of the ridge, its block in the lane, its score */
+  .slice {
+    fill: var(--violet);
+    opacity: 0;
+  }
+  .m {
+    outline: none;
+    cursor: default;
+  }
+  .m .hit {
+    fill: transparent;
+  }
+  .m .block {
+    fill: var(--violet);
+    stroke: var(--violet);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+  .m .score {
+    fill: var(--ink);
+    font-size: 13.5px;
+    font-stretch: 75%;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+  }
+  .run.s1 .slice,
+  .run.s1 .m .block,
+  .run.s1 .m .score {
+    opacity: 1;
+  }
+  /* Cut: what wasn't rendered goes back to an outline */
+  .run.s2 .slice.left {
+    opacity: 0;
+  }
+  .run.s2 .m.left .block {
+    fill: transparent;
+  }
+  .run.s2 .m.left .score {
+    fill: var(--ink-2);
+  }
+  /* Approved: alpenglow for a yes, an ink outline for a no */
+  .run.s3 .slice.approved {
+    fill: var(--glow);
+  }
+  .run.s3 .m.approved .block {
+    fill: var(--glow);
+    stroke: var(--glow);
+  }
+  .run.s3 .slice.passed {
+    opacity: 0;
+  }
+  .run.s3 .m.passed .block {
+    fill: transparent;
+    stroke: var(--ink);
+  }
+  .m.on .hit,
+  .m:focus-visible .hit {
+    fill: #222a3d14;
+  }
+  .run:not(.s1) .m {
+    pointer-events: none;
+  }
+
+  /* the readout beside a moment */
+  .tip {
+    position: absolute;
+    left: var(--x, 0);
+    top: var(--y, 0);
+    z-index: 2;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--raised);
+    pointer-events: none;
+  }
+  .tip dl {
+    display: grid;
+    gap: 2px;
+  }
+  .tip dl > div {
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .tip dd {
+    font-size: 0.9375rem;
+  }
+  .tip .tip-state dd {
+    font-weight: 560;
+  }
+  .tip.bare .tip-state {
+    display: none;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 18px;
+  }
+
+  /* every episode end to end, each as wide as it is long */
+  .strip {
+    display: flex;
+    gap: 2px;
+    margin-top: 8px;
+    margin-inline: -4px;
+  }
+  .strip button {
+    flex: var(--d, 1) 1 0;
+    min-width: 0;
+    height: 52px;
+    padding: 6px 4px;
+    border-radius: 10px;
+  }
+  .strip svg {
+    width: 100%;
+    height: 100%;
+  }
+  .strip path {
+    fill: var(--violet-pale);
+  }
+  .strip button:hover {
+    background: var(--sunk);
+  }
+  .strip button:hover path {
+    fill: var(--violet);
+  }
+  .strip button[aria-checked="true"] {
+    background: var(--raised);
+  }
+  .strip button[aria-checked="true"] path {
+    fill: var(--violet);
+  }
+
+  /* ---- across 26 episodes ------------------------------------------------- */
+
+  .all,
+  .then,
+  .pair,
+  .here {
+    margin-top: clamp(80px, 10vw, 148px);
+  }
+
+  .all {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .pairs {
+    display: grid;
+    gap: 4px;
+    margin-top: 22px;
+    max-width: 24rem;
+  }
+  .pairs > div {
+    justify-content: space-between;
+  }
+
+  .units {
+    display: grid;
+    grid-template-columns: repeat(26, 1fr);
+    margin-inline: -3px;
+  }
+  .units .col {
+    display: grid;
+    gap: 4px;
+    padding: 5px 3px;
+    border-radius: 7px;
+  }
+  .units .col.on {
+    background: var(--raised);
+  }
+  .u {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px var(--violet);
+  }
+  .u.approved {
+    background: var(--glow);
+    box-shadow: none;
+  }
+  .u.passed {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin-top: 14px;
+  }
+  .key dt {
+    display: flex;
+    align-items: center;
+  }
+
+  /* machine time laid on the audio it worked through, to scale */
+  .time {
+    grid-column: 1 / -1;
+  }
+  .time-bar {
+    display: block;
+    width: 100%;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .t-audio {
+    fill: var(--violet-pale);
+  }
+  .t-seg {
+    fill: var(--ink);
+  }
+  .time-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 26px;
+    max-width: none;
+    margin-top: 4px;
+  }
+
+  /* ---- what happened ------------------------------------------------------ */
+
+  .scrub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 28px;
+  }
+  .scrub dd {
+    min-width: 3.4em;
+  }
+  .days {
+    position: relative;
+    margin-top: 6px;
+    min-height: 320px;
+  }
+  .bars {
+    display: block;
+    overflow: visible;
+    outline-offset: 6px;
+    border-radius: 8px;
+    touch-action: pan-y;
+  }
+  .bars .quiet {
+    fill: var(--sunk);
+  }
+  .bars .day {
+    fill: var(--violet);
+  }
+  .bars .day.on {
+    fill: var(--ink);
+  }
+  .dip {
+    position: absolute;
+    left: var(--x, 0);
+    top: 10px;
+    width: var(--w, 16em);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    max-width: none;
+    margin-top: 14px;
+  }
+  .totals > div {
+    justify-content: flex-start;
+  }
+  .totals dd:not(.num) {
+    font-size: 0.875rem;
+  }
+  .after {
+    margin-top: 28px;
+  }
+
+  /* ---- research tools and security ---------------------------------------- */
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .pair p + p {
+    margin-top: 12px;
+  }
+
+  .asks {
+    display: grid;
+    gap: 2px;
+    margin-top: 26px;
+    margin-inline: -12px;
+  }
+  .asks button {
+    padding: 9px 12px;
+    border-radius: 10px;
+    text-align: left;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+  .asks button:hover {
+    background: var(--sunk);
+    color: var(--ink);
+  }
+  .asks button[aria-checked="true"] {
+    background: var(--raised);
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .answer {
+    margin-top: 18px;
+  }
+  .answer .lead {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+  .answer .said {
+    margin-top: 4px;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  /* the cited page, moved so the quoted words are in view */
+  .page {
+    display: block;
+    position: relative;
+    margin-top: 18px;
+    height: clamp(230px, 24vw, 330px);
+    overflow: hidden;
+    border-radius: var(--r);
+    background: var(--raised);
+  }
+  .page-in {
+    display: block;
+    position: relative;
+    transform: translateY(var(--y, 0));
+    opacity: 1;
+  }
+  .page-in.swap {
+    opacity: 0;
+  }
+  .page-in img {
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+  .page-in .hl {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+    margin: -2px -3px;
+    padding: 2px 3px;
+    box-sizing: content-box;
+    border-radius: 3px;
+    background: var(--violet);
+    opacity: 0.3;
+    mix-blend-mode: multiply;
+  }
+  .answer figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 20px;
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+  .answer .from {
+    color: var(--ink-2);
+  }
+
+  .ledger,
+  .dns {
+    display: grid;
+    gap: 2px;
+    margin-block: 26px;
+    padding: 8px;
+    border-radius: var(--r);
+    background: var(--raised);
+  }
+  .ledger > div,
+  .dns > div {
+    justify-content: space-between;
+    gap: 20px;
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+  .ledger dt {
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .ledger dd {
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+  .ledger .since,
+  .dns .since {
+    background: none;
+  }
+  .ledger .since dt,
+  .ledger .since dd,
+  .dns .since dt,
+  .dns .since dd {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+  .dns {
+    margin-bottom: 0;
+  }
+  .dns > div:not(.since) {
+    flex-direction: column;
+    gap: 0;
+  }
+  .dns dt.num {
+    font-weight: 500;
+  }
+  .dns dd.num {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- where I am ---------------------------------------------------------- */
+
+  .here {
+    padding-bottom: clamp(72px, 9vw, 120px);
+  }
+  .band img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    object-position: 50% 58%;
+    border-radius: var(--r);
+  }
+  .band figcaption {
+    margin-top: 8px;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+  .here-in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px clamp(32px, 5vw, 72px);
+    align-items: start;
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .face {
+    width: clamp(150px, 16vw, 232px);
+    height: auto;
+    border-radius: var(--r);
+  }
+  .here-say p + p {
+    margin-top: 12px;
+  }
+  .reach {
+    padding-top: calc(clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem) * 1.12 + 16px);
+  }
+  .reach .mail {
+    display: inline-block;
+    margin-top: 14px;
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem);
+    letter-spacing: -0.012em;
+  }
+  .reach nav {
+    display: flex;
+    gap: 2px;
+    margin-top: 14px;
+    margin-left: -12px;
+  }
+
+  /* ---- motion: only in answer to the reader, or the one walk on arrival ---- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .plate,
+    .steps button,
+    .strip button,
+    .asks button {
+      transition: background-color 120ms var(--ease), color 120ms var(--ease);
+    }
+    .ridge .area,
+    .slice,
+    .m .block,
+    .m .score,
+    .strip path,
+    .bars .day {
+      transition: fill var(--t) var(--ease), stroke var(--t) var(--ease), opacity var(--t) var(--ease);
+    }
+    .tally > div {
+      transition: opacity var(--t) var(--ease);
+    }
+    .plot.moving .ridge .area {
+      transition: none;
+    }
+    .page-in {
+      transition: transform 280ms var(--ease), opacity 160ms var(--ease);
+    }
+  }
+
+  /* ---- narrow ------------------------------------------------------------- */
+
+  @media (max-width: 900px) {
+    .all,
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .here-in {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .reach {
+      grid-column: 1 / -1;
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .bar {
+      height: 56px;
+    }
+    .deck {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .steps button {
+      padding-inline: 6px;
+    }
+    .tally {
+      gap: 4px 20px;
+    }
+    .plot {
+      min-height: 236px;
+    }
+    .days {
+      min-height: 250px;
+    }
+    /* no room inside the quiet week: its note goes above, with its tone */
+    .dip {
+      position: static;
+      width: auto;
+      margin-block: 8px 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--sunk);
+    }
+    /* on a phone the episodes are a row to swipe */
+    .strip {
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: calc(var(--gutter) - 4px);
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .strip button {
+      flex: 0 0 56px;
+      scroll-snap-align: start;
+    }
+    .units .col {
+      gap: 3px;
+      padding: 4px 1.5px;
+      border-radius: 5px;
+    }
+    .u {
+      border-radius: 2.5px;
+    }
+    .here-in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .band img {
+      aspect-ratio: 4 / 3;
+    }
+    .page {
+      height: 250px;
+    }
+  }
+}

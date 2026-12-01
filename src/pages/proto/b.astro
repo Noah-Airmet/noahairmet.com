@@ -1,0 +1,238 @@
+---
+// Prototype B, "The run": one system shown in depth. The first screen is a
+// real episode's audience signal and what was done with it; the reader steps
+// through the stages. Then the whole run, what happened, and the same habit
+// (something you can check) in the two other kinds of work.
+import Proto from "../../layouts/Proto.astro";
+import "../../styles/proto/b.css";
+import { eps } from "../../proto/figures";
+import { contact, lasal, person, pics, pipeline, research, security, statements, where } from "../../proto/copy";
+
+const n = new Intl.NumberFormat("en-US");
+const f = pipeline.facts;
+const START = 14; // the episode shown first; b.ts uses the same one
+
+// every moment the model scored, a column an episode, best score on top
+const columns = eps.map((e) => [...e.cands].sort((a, b) => b.score - a.score).map((c) => (!c.cut ? "left" : c.review === "approved" ? "approved" : "passed")));
+const notCut = f.scored - f.cut;
+
+// machine time against the audio it worked through, in minutes
+const mm = f.machineMinutes;
+const stages = [
+  { name: "Download", min: mm.download },
+  { name: "Transcribe", min: mm.transcribe },
+  { name: "Pick", min: mm.pick },
+  { name: "Render", min: mm.render },
+];
+const machine = stages.reduce((a, s) => a + s.min, 0);
+const audio = Math.round(f.audioHours * 60);
+let run = 0;
+const segs = stages.map((s) => {
+  const x = run;
+  run += s.min;
+  return { ...s, x, w: s.min - 2.2 };
+});
+const hm = (min: number) => `${Math.floor(min / 60)} h ${min % 60} min`;
+
+const ask = research.asks[0];
+const head = pics.headshot;
+const goats = pics.goats;
+---
+
+<Proto title="Noah Airmet" proto="b">
+  <header class="bar">
+    <a class="who" href="/proto/b/">{person.name}</a>
+    <nav aria-label="Links">
+      <a class="plate" href={person.resume}>Résumé</a>
+      <a class="plate" href={`mailto:${person.email}`}>Email</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="run s1 s2 s3" id="run" data-start={START} aria-labelledby="say">
+      <h1 id="say">{statements.both}</h1>
+
+      <div class="deck">
+        <div class="steps" id="steps" role="radiogroup" aria-label="Stage">
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-step="0">Signal</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-step="1">Scored</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-step="2">Cut</button>
+          <button type="button" role="radio" aria-checked="true" tabindex="0" data-step="3">Approved</button>
+        </div>
+        <dl class="tally" id="tally">
+          <div class="at1"><dt><i class="sw sw-scored"></i>Scored</dt><dd class="num" data-k="scored">6</dd></div>
+          <div class="at2"><dt><i class="sw sw-cut"></i>Cut</dt><dd class="num" data-k="cut">3</dd></div>
+          <div class="at3"><dt><i class="sw sw-approved"></i>Approved</dt><dd class="num" data-k="approved">2</dd></div>
+          <div class="at3"><dt><i class="sw sw-passed"></i>Turned down</dt><dd class="num" data-k="passed">1</dd></div>
+        </dl>
+      </div>
+
+      <div class="plot" id="plot">
+        <div class="tip" id="tip" hidden>
+          <dl>
+            <div><dt>Score</dt><dd class="num" data-k="score"></dd></div>
+            <div><dt>Starts</dt><dd class="num" data-k="starts"></dd></div>
+            <div><dt>Length</dt><dd class="num" data-k="length"></dd></div>
+            <div class="tip-state"><dt>State</dt><dd data-k="state"></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <dl class="facts" id="facts">
+        <div><dt>Episode</dt><dd class="num" data-k="episode">{START + 1} of {eps.length}</dd></div>
+        <div><dt>Length</dt><dd class="num" data-k="length"></dd></div>
+        <div><dt>Comments</dt><dd class="num" data-k="comments"></dd></div>
+        <div><dt>Timestamps in comments</dt><dd class="num" data-k="stamped"></dd></div>
+        <div><dt>Words</dt><dd class="num" data-k="words"></dd></div>
+      </dl>
+      <div class="strip" id="strip" role="radiogroup" aria-label="Episode"></div>
+    </section>
+
+    <section class="all" aria-labelledby="h-all">
+      <div class="all-say">
+        <h2 id="h-all">Across {f.episodes} episodes</h2>
+        <p>{pipeline.what}</p>
+        <dl class="pairs">
+          <div><dt>Audio</dt><dd class="num">{f.audioHours} hours</dd></div>
+          <div><dt>Words transcribed</dt><dd class="num">{n.format(f.words)}</dd></div>
+          <div><dt>Comments read</dt><dd class="num">{n.format(f.comments)}</dd></div>
+          <div><dt>Moments scored</dt><dd class="num">{f.scored}</dd></div>
+        </dl>
+      </div>
+
+      <div class="all-fig">
+        <div
+          class="units"
+          id="units"
+          role="img"
+          aria-label={`${f.scored} moments scored across ${f.episodes} episodes, six an episode: ${f.approved} approved by a person, ${f.passed} turned down, ${notCut} scored and not cut.`}
+        >
+          {columns.map((col, i) => <div class:list={["col", { on: i === START }]} data-ep={i}>{col.map((k) => <i class={`u ${k}`} />)}</div>)}
+        </div>
+        <dl class="key">
+          <div><dt><i class="sw sw-approved"></i>Approved</dt><dd class="num">{f.approved}</dd></div>
+          <div><dt><i class="sw sw-passed"></i>Turned down</dt><dd class="num">{f.passed}</dd></div>
+          <div><dt><i class="sw sw-scored-o"></i>Scored, not cut</dt><dd class="num">{notCut}</dd></div>
+        </dl>
+      </div>
+
+      <div class="time">
+        <svg
+          class="time-bar"
+          viewBox={`0 0 ${audio} 10`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`${hm(machine)} of machine time for ${f.audioHours} hours of audio.`}
+        >
+          <rect class="t-audio" x="0" y="0" width={audio} height="10"></rect>
+          {segs.map((s) => <rect class="t-seg" x={s.x} y="0" width={s.w} height="10" />)}
+        </svg>
+        <dl class="time-ends">
+          <div><dt>Machine time</dt><dd class="num">{hm(machine)}</dd></div>
+          <div><dt>Audio</dt><dd class="num">{f.audioHours} h</dd></div>
+        </dl>
+        <dl class="pairs stages">
+          {stages.map((s) => <div><dt>{s.name}</dt><dd class="num">{s.min} min</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <section class="then" aria-labelledby="h-then">
+      <div class="then-say">
+        <h2 id="h-then">What happened</h2>
+        <p>{pipeline.result}</p>
+      </div>
+      <dl class="scrub" id="scrub">
+        <div><dt>Day</dt><dd class="num" data-k="day"></dd></div>
+        <div><dt>Views</dt><dd class="num" data-k="views"></dd></div>
+        <div><dt>Running total</dt><dd class="num" data-k="total"></dd></div>
+      </dl>
+      <div class="days" id="days">
+        <p class="dip" id="dip">{pipeline.dip}</p>
+      </div>
+      <dl class="pairs totals">
+        <div><dt>30 Oct to 27 Nov</dt><dd class="num">91,375 views</dd></div>
+        <div><dt>Channel total, 30 Nov</dt><dd class="num">{n.format(f.views)} views</dd></div>
+        <div><dt>Subscribers, 30 Nov</dt><dd class="num">{f.subscribers}</dd></div>
+        <div><dt>Source</dt><dd>{f.source}, read {f.read}</dd></div>
+      </dl>
+      <p class="after">{pipeline.second}</p>
+    </section>
+
+    <div class="pair">
+      <section class="cite" aria-labelledby="h-cite">
+        <h2 id="h-cite">Research tools</h2>
+        <p>{research.why} {research.assistant}</p>
+        <p>{research.library}</p>
+
+        <div class="asks" id="asks" role="radiogroup" aria-label="Question">
+          {
+            research.asks.map((a, i) => (
+              <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-i={i}>
+                {a.ask}
+              </button>
+            ))
+          }
+        </div>
+        <figure class="answer">
+          <blockquote id="quote">
+            <p class="lead" data-k="lead">{ask.lead}</p>
+            <p class="said" data-k="quote">“{ask.quote}”</p>
+          </blockquote>
+          <a class="page" id="page" href={ask.href} aria-label={`${ask.source}: open the cited page`}>
+            <span class="page-in" id="page-in">
+              <img id="page-img" src={ask.page.img} width={ask.page.w} height={ask.page.h} alt={`${ask.title}, the cited page`} />
+            </span>
+          </a>
+          <figcaption>
+            <span data-k="source">{ask.source}</span>
+            <span class="from">{research.asksSource}</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" aria-labelledby="h-sec">
+        <h2 id="h-sec">Security</h2>
+        <p>{security.day}</p>
+        <dl class="ledger">
+          {security.ledger.map((r) => <div><dt>{r.what[0].toUpperCase() + r.what.slice(1)}</dt><dd class="num">{r.n}</dd></div>)}
+          <div class="since"><dt>Simplicity Group</dt><dd>since {security.since}</dd></div>
+        </dl>
+        <p>{security.policy}</p>
+        <p>{security.small}</p>
+        <dl class="dns" aria-label={`Mail records for ${security.dns.domain}`}>
+          {security.dns.records.map((r) => <div><dt class="num">{r.name} {r.type}</dt><dd class="num">{r.value}</dd></div>)}
+          <div class="since"><dt>This domain's mail records</dt><dd>read {security.dns.read}</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="here" aria-labelledby="h-here">
+      <figure class="band">
+        <img src={goats.src} width={goats.w} height={goats.h} alt={goats.alt} />
+        <figcaption>{goats.caption}</figcaption>
+      </figure>
+      <div class="here-in">
+        <img class="face" src={head.src} width={head.w} height={head.h} alt={head.alt} />
+        <div class="here-say">
+          <h2 id="h-here">Where I am</h2>
+          <p>{where}</p>
+          <p>{lasal.what} <a href={lasal.href}>lasalinstitute.org</a></p>
+        </div>
+        <div class="reach">
+          <p>{contact.line}</p>
+          <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
+          <nav aria-label="Elsewhere">
+            <a class="plate" href={person.resume}>Résumé</a>
+            <a class="plate" href={person.github}>GitHub</a>
+            <a class="plate" href={person.linkedin}>LinkedIn</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import "../../proto/b.ts";
+  </script>
+</Proto>

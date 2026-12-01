@@ -41,6 +41,11 @@ test("pages carry the accessibility and metadata basics", () => {
     assert.match(html, /<a class="skip" href="#main">Skip to content<\/a>/, file);
     assert.match(html, /id="main"/, file);
     assert.match(html, /<meta name="description"/, file);
+    // the redesign prototypes are unlisted and noindex: no canonical, no card
+    if (file.includes("/proto/")) {
+      assert.match(html, /<meta name="robots" content="noindex"/, file);
+      continue;
+    }
     assert.match(html, /<link rel="canonical" href="https:\/\/noahairmet\.com\//, file);
     // the share card
     const m = html.match(/<meta property="og:image" content="https:\/\/noahairmet\.com(\/[^"?]+)/);

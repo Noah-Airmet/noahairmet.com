@@ -1,0 +1,37 @@
+---
+// A bare page for the December 2026 redesign prototypes (src/pages/proto/).
+// No site bar, no sky script, never indexed. Each prototype brings its own
+// tokens and styles; this gives it the fonts and the document.
+import "../styles/proto/reset.css";
+
+interface Props {
+  title: string;
+  /** which prototype, for the stylesheet to key on */
+  proto: string;
+  /** the browser's own colour scheme for form controls and scrollbars */
+  scheme?: "light" | "dark";
+}
+const { title, proto, scheme = "light" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-proto={proto}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content={scheme} />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="A prototype for the December 2026 redesign of noahairmet.com." />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <nav class="proto-switch" aria-label="Prototypes">
+      <a href="/proto/" aria-current={proto === "index" ? "page" : undefined}>All</a>
+      {["a", "b", "c"].map((k) => <a href={`/proto/${k}/`} aria-current={proto === k ? "page" : undefined}>{k.toUpperCase()}</a>)}
+    </nav>
+  </body>
+</html>

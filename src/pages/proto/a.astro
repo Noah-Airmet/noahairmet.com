@@ -1,0 +1,329 @@
+---
+// Prototype A, "Receipts". The pitch in prose; every claim that carries a
+// number is a control, and one window beside the text shows where it came from.
+import Proto from "../../layouts/Proto.astro";
+import "../../styles/proto/a.css";
+import { person, statements, pipeline, research, security, lasal, contact, pics, prints } from "../../proto/copy";
+
+const f = pipeline.facts;
+const n = (v: number) => v.toLocaleString("en-US");
+
+// The 156 moments, one mark each, in the order of what became of them.
+const left = f.scored - f.cut;
+const fates = [
+  ...Array(f.approved).fill("approved"),
+  ...Array(f.passed).fill("passed"),
+  ...Array(left).fill("left"),
+] as string[];
+const COLS = 13;
+const CELL = 20;
+const GAP = 5;
+const rows = Math.ceil(fates.length / COLS);
+const gridW = COLS * CELL + (COLS - 1) * GAP;
+const gridH = rows * CELL + (rows - 1) * GAP;
+
+const asks = research.asks;
+const first = asks[0];
+---
+
+<Proto title="Noah Airmet" proto="a">
+  <header class="top">
+    <h1 class="name"><a class="claim" href="#rc-me" role="button" data-rc="me" aria-controls="win" aria-pressed="true">{person.name}</a></h1>
+    <nav class="top-links" aria-label="Elsewhere">
+      <a href={person.resume}>Résumé</a>
+      <a href={`mailto:${person.email}`}>Email</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+    <div class="text">
+      <section class="lede" data-para data-default="me">
+        <p class="say">{statements.own[0]}</p>
+        <p class="say-2">{statements.own[1]}</p>
+      </section>
+
+      <section class="part" aria-labelledby="h-pipelines">
+        <h2 id="h-pipelines">Pipelines</h2>
+        <div class="paras">
+          <p data-para>
+            A pipeline I built for a podcast transcribes each episode,
+            {" "}<a class="claim" href="#rc-signal" role="button" data-rc="signal" aria-controls="win" aria-pressed="false">ranks the moments worth cutting from audience data</a>{" "}
+            (the timestamps people type in comments, the most-liked comments and the platform’s most-replayed graph) and renders
+            them into a review page where approving one schedules it.
+          </p>
+          <p data-para>
+            The channel it feeds started from nothing on 30 October and
+            {" "}<a class="claim" href="#rc-views" role="button" data-rc="views" aria-controls="win" aria-pressed="false">passed 100,000 views in its first month</a>.
+            {" "}<a class="claim" href="#rc-funnel" role="button" data-rc="funnel" aria-controls="win" aria-pressed="false">A person approved every upload first</a>,
+            and
+            {" "}<a class="claim" href="#rc-dip" role="button" data-rc="dip" aria-controls="win" aria-pressed="false">from 14 to 19 November nobody was approving, so nothing went out</a>.
+          </p>
+          <p data-para>
+            I then adapted it for a nonprofit whose channel had gone about two months without an upload. With their staff
+            approving, they had
+            {" "}<a class="claim" href="#rc-slot" role="button" data-rc="slot" aria-controls="win" aria-pressed="false">23 uploads in three weeks</a>{" "}
+            and daily views up more than 6x.
+          </p>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="h-research">
+        <h2 id="h-research">Research tools</h2>
+        <div class="paras">
+          <p data-para>
+            {research.why} A research assistant I shipped for a nonprofit is live now. It indexes more than 2,700 web pages
+            and 28,000 reference pages and
+            {" "}<a class="claim" href="#rc-page" role="button" data-rc="page" aria-controls="win" aria-pressed="false">answers with inline citations</a>,
+            for about $0.003 an answer.
+          </p>
+          <p data-para data-default="page">{research.library}</p>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="h-security">
+        <h2 id="h-security">Security</h2>
+        <div class="paras">
+          <p data-para>
+            At Simplicity Group, my day job, I audited
+            {" "}<a class="claim" href="#rc-ledger" role="button" data-rc="ledger" data-arg="0" aria-controls="win" aria-pressed="false">about 800 merged pull requests</a>,
+            the CI/CD setup and the ticket trail against written policy for SOC 2 readiness, and built the data agreement
+            inventory for
+            {" "}<a class="claim" href="#rc-ledger" role="button" data-rc="ledger" data-arg="1" aria-controls="win" aria-pressed="false">the 61 critical and high-risk vendors</a>.
+            I drafted revisions to the AI use policy there and added
+            {" "}<a class="claim" href="#rc-ledger" role="button" data-rc="ledger" data-arg="3" aria-controls="win" aria-pressed="false">8 AI screening questions</a>{" "}
+            to vendor intake.
+          </p>
+          <p data-para>
+            For small clients the same work is a lot smaller: a password manager rollout,
+            {" "}<a class="claim" href="#rc-dns" role="button" data-rc="dns" aria-controls="win" aria-pressed="false">email authentication</a>{" "}
+            (SPF, DKIM and DMARC), and fixing what’s slow or broken on the site.
+          </p>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="h-lasal">
+        <h2 id="h-lasal">La Sal Institute</h2>
+        <div class="paras">
+          <p data-para>
+            <a class="claim" href="#rc-print" role="button" data-rc="print" data-arg="0" aria-controls="win" aria-pressed="false">La Sal Institute</a>{" "}
+            is a Utah nonprofit I started in November 2026. It builds free public research tools and page-cited digital
+            editions, and works out open, AI-assisted research methods that small teams can use. Its
+            {" "}<a class="claim" href="#rc-print" role="button" data-rc="print" data-arg="1" aria-controls="win" aria-pressed="false">prints of the La Sal range</a>{" "}
+            are drawn from the mountains’ real elevation data.
+          </p>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="h-where">
+        <h2 id="h-where">Where I am</h2>
+        <div class="paras">
+          <p data-para>
+            I do this on contract around a day job in application security and a cybersecurity degree at BYU that I finish
+            in April 2028, so I work mostly remotely, from
+            {" "}<a class="claim" href="#rc-place" role="button" data-rc="place" aria-controls="win" aria-pressed="false">Provo, Utah</a>,
+            and on things small enough for one person to build and keep running.
+          </p>
+        </div>
+      </section>
+
+      <section class="part end" aria-labelledby="h-contact">
+        <h2 id="h-contact">Contact</h2>
+        <div class="paras">
+          <p data-para data-default="me">{contact.line}</p>
+          <p class="mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+          <ul class="links">
+            <li><a href={person.resume}>Résumé</a></li>
+            <li><a href={person.github}>GitHub</a></li>
+            <li><a href={person.linkedin}>LinkedIn</a></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Sources">
+      <div class="win" id="win" role="region" aria-live="polite" aria-label="Where the current claim comes from">
+        <!-- 0. him -->
+        <figure class="rc photo" id="rc-me" data-rc="me">
+          <div class="rc-fig">
+            <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} fetchpriority="high" />
+          </div>
+          <figcaption class="rc-src">{person.place}, {pics.headshot.caption}</figcaption>
+        </figure>
+
+        <!-- 2. the signal and the moments scored from it -->
+        <figure class="rc" id="rc-signal" data-rc="signal" hidden>
+          <div class="rc-fig pad">
+            <div class="step">
+              <output class="step-v" id="sig-n" for="sig-prev sig-next">Episode 16 of {f.episodes}</output>
+              <button type="button" class="step-b" id="sig-prev" aria-label="Previous episode">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+              </button>
+              <button type="button" class="step-b" id="sig-next" aria-label="Next episode">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </button>
+            </div>
+            <div class="chart" id="sig-chart"></div>
+            <div class="minis" id="sig-minis"></div>
+            <dl class="kv" id="sig-read">
+              <div class="roomy"><dt>Minutes</dt><dd data-k="mins"></dd></div>
+              <div><dt>Comments</dt><dd data-k="comments"></dd></div>
+              <div><dt><i class="sw left"></i>Scored</dt><dd data-k="scored"></dd></div>
+              <div><dt><i class="sw passed"></i>Cut</dt><dd data-k="cut"></dd></div>
+              <div><dt><i class="sw approved"></i>Approved</dt><dd data-k="approved"></dd></div>
+            </dl>
+          </div>
+          <figcaption class="rc-src">The pipeline’s own records, read {f.read}</figcaption>
+        </figure>
+
+        <!-- 1. views a day -->
+        <figure class="rc" id="rc-views" data-rc="views" hidden>
+          <div class="rc-fig pad">
+            <dl class="kv lead">
+              <div><dt>Channel total, 30 Nov</dt><dd>{n(f.views)}</dd></div>
+              <div><dt>Daily data, to 27 Nov</dt><dd>91,375</dd></div>
+            </dl>
+            <div class="chart" id="views-chart"></div>
+            <dl class="kv" id="views-read">
+              <div><dt>Day</dt><dd data-k="label">Nov 27</dd></div>
+              <div><dt>Views</dt><dd data-k="views">8,154</dd></div>
+              <div><dt>Running total</dt><dd data-k="cum">91,375</dd></div>
+            </dl>
+          </div>
+          <figcaption class="rc-src">{f.source}, read {f.read}</figcaption>
+        </figure>
+
+        <!-- 3. what became of every moment -->
+        <figure class="rc" id="rc-funnel" data-rc="funnel" hidden>
+          <div class="rc-fig pad">
+            <div class="chart">
+              <svg class="fig fig-units" viewBox={`0 0 ${gridW} ${gridH}`} role="img" aria-label={`${f.scored} moments scored: ${f.approved} approved by a person, ${f.passed} turned down, ${left} never cut.`}>
+                {fates.map((fate, i) => (
+                  <rect class={`u ${fate}`} x={(i % COLS) * (CELL + GAP)} y={Math.floor(i / COLS) * (CELL + GAP)} width={CELL} height={CELL} rx="4" />
+                ))}
+              </svg>
+            </div>
+            <dl class="kv">
+              <div><dt>Scored</dt><dd>{f.scored}</dd></div>
+              <div><dt><i class="sw left"></i>Not cut</dt><dd>{left}</dd></div>
+              <div><dt><i class="sw passed"></i>Turned down</dt><dd>{f.passed}</dd></div>
+              <div><dt><i class="sw approved"></i>Approved</dt><dd>{f.approved}</dd></div>
+            </dl>
+          </div>
+          <figcaption class="rc-src">Review records, {f.episodes} episodes, read {f.read}</figcaption>
+        </figure>
+
+        <!-- 4. the week nobody approved -->
+        <figure class="rc" id="rc-dip" data-rc="dip" hidden>
+          <div class="rc-fig pad">
+            <dl class="kv lead">
+              <div><dt>14 to 19 Nov</dt><dd id="dip-in">601</dd></div>
+              <div><dt>Week before</dt><dd id="dip-before">3,931</dd></div>
+              <div><dt>Week after</dt><dd id="dip-after">6,286</dd></div>
+            </dl>
+            <div class="chart" id="dip-chart"></div>
+          </div>
+          <figcaption class="rc-src">Average views a day. {f.source}, read {f.read}</figcaption>
+        </figure>
+
+        <!-- 5. a receipt still owed -->
+        <figure class="rc" id="rc-slot" data-rc="slot" hidden>
+          <div class="rc-fig pad">
+            <div class="slot">
+              <p class="slot-a">Screenshot wanted</p>
+              <p class="slot-b">The nonprofit’s channel analytics, 1 to 22 Nov</p>
+            </div>
+          </div>
+          <figcaption class="rc-src">Not on hand yet</figcaption>
+        </figure>
+
+        <!-- 6. a cited answer and its page -->
+        <figure class="rc" id="rc-page" data-rc="page" hidden>
+          <div class="rc-fig pad">
+            <div class="step">
+              <output class="step-v" id="pg-n" for="pg-prev pg-next">{first.source}</output>
+              <button type="button" class="step-b" id="pg-prev" aria-label="Previous question">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+              </button>
+              <button type="button" class="step-b" id="pg-next" aria-label="Next question">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </button>
+            </div>
+            <p class="ask" id="pg-ask">{first.ask}</p>
+            <blockquote class="quote"><span id="pg-quote">{first.quote}</span></blockquote>
+            <a class="pg" id="pg" href={first.href}>
+              <span class="pg-in" id="pg-in">
+                <img id="pg-img" src={first.page.img} width={first.page.w} height={first.page.h} alt={`${first.title}, the cited page`} loading="lazy" />
+              </span>
+            </a>
+          </div>
+          <figcaption class="rc-src">{research.asksSource}</figcaption>
+        </figure>
+
+        <!-- 7. amounts of work -->
+        <figure class="rc" id="rc-ledger" data-rc="ledger" hidden>
+          <div class="rc-fig pad">
+            <ul class="ledger" id="ledger">
+              {security.ledger.map((r) => (
+                <li>
+                  <span class="led-n">{r.n}</span>
+                  <span class="led-w">{r.what}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figcaption class="rc-src">Simplicity Group, {security.since} to now</figcaption>
+        </figure>
+
+        <!-- 8. this domain's own mail records -->
+        <figure class="rc" id="rc-dns" data-rc="dns" hidden>
+          <div class="rc-fig pad">
+            <ul class="dns">
+              {security.dns.records.map((r) => (
+                <li>
+                  <code class="dns-q">dig +short {r.type} {r.name}</code>
+                  <code class="dns-a">"{r.value}"</code>
+                </li>
+              ))}
+            </ul>
+            <dl class="kv">
+              <div><dt>SPF</dt><dd>Published</dd></div>
+              <div><dt>DMARC policy</dt><dd>Reject</dd></div>
+              <div><dt>Alignment</dt><dd>Strict</dd></div>
+            </dl>
+          </div>
+          <figcaption class="rc-src">{security.dns.domain}, read {security.dns.read}</figcaption>
+        </figure>
+
+        <!-- 9. La Sal Institute's prints -->
+        <figure class="rc photo" id="rc-print" data-rc="print" hidden>
+          <div class="rc-fig stack" id="print-stack">
+            <picture data-title={prints.arches.caption}>
+              <source media="(min-width: 760px)" srcset={prints.archesTall.src} width={prints.archesTall.w} height={prints.archesTall.h} />
+              <img src={prints.arches.src} width={prints.arches.w} height={prints.arches.h} alt={prints.arches.alt} loading="lazy" />
+            </picture>
+            <picture data-title={prints.castleton.caption} class="off">
+              <source media="(min-width: 760px)" srcset={prints.castletonTall.src} width={prints.castletonTall.w} height={prints.castletonTall.h} />
+              <img src={prints.castleton.src} width={prints.castleton.w} height={prints.castleton.h} alt={prints.castleton.alt} loading="lazy" />
+            </picture>
+          </div>
+          <figcaption class="rc-src"><span id="print-title">{prints.arches.caption}</span>, <a href={lasal.href}>La Sal Institute</a></figcaption>
+        </figure>
+
+        <!-- 10. where he is -->
+        <figure class="rc photo" id="rc-place" data-rc="place" hidden>
+          <div class="rc-fig">
+            <picture>
+              <source media="(min-width: 760px)" srcset={pics.sunrise.src} width={pics.sunrise.w} height={pics.sunrise.h} />
+              <img src={pics.goats.src} width={pics.goats.w} height={pics.goats.h} alt="Mount Timpanogos in July: first light from the trail, mountain goats in the lupine" loading="lazy" />
+            </picture>
+          </div>
+          <figcaption class="rc-src">Mount Timpanogos, 19 July 2026</figcaption>
+        </figure>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    import "../../proto/a.ts";
+  </script>
+</Proto>

@@ -1,0 +1,721 @@
+/* Prototype A, "Receipts".
+   Cool paper, one ink, one highlighter. The prose is quiet; the window beside
+   it is the only thing with a shadow. Tone separates things, never a rule. */
+
+[data-proto="a"] {
+  --paper: #ecede8;
+  --sheet: #f9f9f6;
+  --ink: #121311;
+  --ink-2: #121311c2;
+  --ink-3: #121311a3;
+  --tone-1: #1213110a;
+  --tone-2: #12131114;
+  --tone-3: #12131129;
+  --yellow: #f4da4c;
+  --wash: #f2db5c75;
+  --wash-2: #f2db5cb8;
+
+  --sans: "Geist", system-ui, sans-serif;
+  --serif: "Geist Serif", "Iowan Old Style", Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  --gutter: clamp(16px, 3.9vw, 56px);
+  --names: 9rem;
+  --measure: 34rem;
+  --win-w: min(40vw, 600px, (100svh - 112px) * 0.8);
+  --win-h: calc(var(--win-w) * 1.25);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  scroll-padding-top: 24px;
+}
+
+[data-proto="a"] body {
+  background: var(--paper);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+[data-proto="a"] :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- the top line ---------------------------------------------------------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 var(--gutter);
+}
+.name {
+  font: 500 0.9375rem/1.4 var(--sans);
+  letter-spacing: -0.005em;
+}
+.top-links {
+  display: flex;
+  gap: 4px;
+  margin-right: -12px;
+}
+.top-links a {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font: 400 0.9375rem/1 var(--sans);
+  text-decoration: none;
+  transition: background-color 120ms linear;
+}
+.top-links a:hover {
+  background: var(--tone-2);
+  color: var(--ink);
+}
+
+/* ---- a claim: words you can open ------------------------------------------- */
+.claim {
+  /* the wash runs a little past the words on both sides; the words and the
+     spaces around them keep their places */
+  padding: 0.06em 0.09em;
+  margin-inline: -0.09em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 0.22em;
+  background: var(--wash);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms linear;
+}
+.claim:hover {
+  background: var(--wash-2);
+}
+.claim[aria-pressed="true"] {
+  background: var(--yellow);
+}
+
+/* ---- the page: prose on the left, the window on the right ------------------ */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--gutter) 120px;
+}
+.text,
+.side {
+  grid-area: 1 / 1;
+}
+.text {
+  max-width: calc(var(--names) + var(--measure));
+}
+
+/* the statement's box runs down to the first section, so the top of the page
+   always reads as his */
+.lede {
+  padding: 40px 0 104px;
+}
+.lede + .part {
+  margin-top: 0;
+}
+.say {
+  max-width: 15.6em;
+  font: 400 clamp(2rem, 1.2rem + 2.6vw, 3.25rem) / 1.08 var(--serif);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.say-2 {
+  max-width: 27em;
+  margin-top: 1.05em;
+  color: var(--ink-2);
+  font: 400 clamp(1.1875rem, 1rem + 0.7vw, 1.5rem) / 1.36 var(--serif);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.part {
+  margin-top: 104px;
+}
+.part h2 {
+  margin-bottom: 10px;
+  color: var(--ink-3);
+  font: 500 0.9375rem/1.4 var(--sans);
+}
+.paras {
+  max-width: var(--measure);
+  font: 400 1.3125rem/1.5 var(--serif);
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
+}
+.paras p + p {
+  margin-top: 1.05em;
+}
+
+.mail {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.mail a,
+.links a,
+.rc-src a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--tone-3);
+  transition: text-decoration-color 120ms linear;
+}
+.mail a:hover,
+.links a:hover,
+.rc-src a:hover {
+  text-decoration-color: currentColor;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-top: 28px;
+  color: var(--ink-2);
+  font: 400 0.9375rem/44px var(--sans);
+}
+
+/* ---- the window --------------------------------------------------------------- */
+.win {
+  --dx: 0px;
+  --dy: 0px;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow:
+    0 1px 2px #1213110f,
+    0 10px 22px -10px #12131133,
+    0 44px 80px -36px #12131152;
+  font-family: var(--sans);
+}
+
+.rc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rc[hidden] {
+  display: none;
+}
+.win.js .rc {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms linear,
+    visibility 0s linear 160ms;
+}
+.win.js .rc.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 160ms linear;
+}
+
+.rc-fig {
+  --pad: clamp(16px, 5cqw, 28px);
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.rc-fig.pad {
+  gap: clamp(12px, 3.6cqw, 22px);
+  padding: var(--pad) var(--pad) 6px;
+}
+.rc-src {
+  padding: 16px clamp(16px, 5cqw, 28px) 18px;
+  color: var(--ink-3);
+  font: 400 0.8125rem/1.35 var(--sans);
+}
+
+/* pictures fill the window to its edge */
+.rc.photo .rc-fig picture,
+.rc.photo .rc-fig img {
+  width: 100%;
+  height: 100%;
+}
+.rc.photo img {
+  object-fit: cover;
+  background: var(--tone-2);
+}
+#rc-me img {
+  object-position: 50% 30%;
+}
+.stack picture {
+  position: absolute;
+  inset: 0;
+  transition: opacity 200ms linear;
+}
+.stack picture.off {
+  opacity: 0;
+}
+
+/* names and values */
+.kv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(16px, 5cqw, 30px);
+}
+.kv div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kv dt {
+  display: flex;
+  align-items: center;
+  color: var(--ink-3);
+  font: 400 0.8125rem/1.3 var(--sans);
+  white-space: nowrap;
+}
+.kv dd {
+  font: 500 1.0625rem/1.25 var(--sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.kv.lead dd {
+  font-size: clamp(1.25rem, 5.4cqw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+.sw {
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2.5px;
+}
+.sw.left {
+  background: var(--tone-3);
+}
+.sw.passed {
+  background: #121311c7;
+}
+.sw.approved {
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 1px #1213112e;
+}
+
+/* a figure takes the room that's left */
+.chart {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.chart > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart > svg:focus-visible {
+  outline-offset: 6px;
+}
+
+/* every episode, small: the same curve, to pick from */
+.minis {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 -4px;
+}
+.mini {
+  display: block;
+  padding: 5px 4px 4px;
+  border-radius: 6px;
+  transition: background-color 120ms linear;
+}
+.mini:hover {
+  background: var(--tone-2);
+}
+.mini[aria-pressed="true"] {
+  background: var(--yellow);
+}
+.mini svg {
+  width: 100%;
+  height: 22px;
+  fill: #1213118c;
+}
+.mini[aria-pressed="true"] svg {
+  fill: var(--ink);
+}
+@container (max-height: 520px) {
+  .minis,
+  .kv .roomy {
+    display: none;
+  }
+  .kv {
+    column-gap: 16px;
+  }
+}
+
+/* the stepper: a value and the two ways to change it */
+.step {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px -12px -8px 0;
+}
+.step-v {
+  flex: 1;
+  min-width: 0;
+  font: 500 0.9375rem/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+.step-b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  transition: background-color 120ms linear;
+}
+.step-b:hover {
+  background: var(--tone-2);
+  color: var(--ink);
+}
+.step-b:active {
+  background: var(--tone-3);
+}
+.step-b svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- the figures: one ink, and yellow for what was chosen ------------------- */
+.fig text {
+  fill: var(--ink-3);
+  font: 400 11px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.fig-daily {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.fig-daily .bar {
+  fill: #121311d1;
+}
+.fig-daily .bar.on {
+  fill: var(--yellow);
+  stroke: #12131166;
+  stroke-width: 1;
+}
+.fig-daily .cum {
+  stroke: var(--tone-3);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.fig-daily .mark {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+#dip-chart .fig-daily {
+  cursor: default;
+}
+#dip-chart .mark {
+  display: none;
+}
+#dip-chart .bar,
+#dip-chart .bar.on {
+  fill: #12131138;
+  stroke: none;
+}
+#dip-chart .bar.dip {
+  fill: var(--ink);
+}
+#dip-chart .band {
+  fill: var(--wash-2);
+}
+
+.fig-signal .heat {
+  fill: #12131124;
+}
+.fig-signal .base {
+  stroke: var(--tone-3);
+  stroke-width: 1;
+}
+.fig-signal .drop {
+  display: none;
+}
+.fig-signal .drop.cut {
+  display: inline;
+  stroke: #1213115c;
+  stroke-width: 1;
+}
+.fig-signal .cand.left {
+  fill: var(--tone-3);
+}
+.fig-signal .cand.cut {
+  fill: #121311c7;
+}
+.fig-signal .cand.approved {
+  fill: var(--yellow);
+  stroke: #12131180;
+  stroke-width: 1;
+}
+
+.fig-units .u.left {
+  fill: #1213111a;
+}
+.fig-units .u.passed {
+  fill: #121311c7;
+}
+.fig-units .u.approved {
+  fill: var(--yellow);
+}
+
+/* ---- a cited answer and its page ------------------------------------------------ */
+.ask {
+  color: var(--ink-2);
+  font: 400 0.9375rem/1.35 var(--sans);
+  text-wrap: pretty;
+}
+.quote {
+  margin-top: -6px;
+  font: 400 clamp(1rem, 3.5cqw, 1.1875rem) / 1.42 var(--serif);
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
+}
+.quote span {
+  padding: 0.06em 0.12em;
+  margin: 0 -0.12em;
+  border-radius: 0.2em;
+  background: var(--wash);
+}
+.pg {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px #1213111a,
+    0 8px 18px -10px #12131140;
+}
+.pg-in {
+  --pw: 100%;
+  --x: 0px;
+  --y: 0px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pw);
+  transform: translate(var(--x), var(--y));
+  transition: transform 420ms var(--ease);
+}
+.pg-in img {
+  width: 100%;
+  height: auto;
+}
+.pg-in .hl {
+  position: absolute;
+  border-radius: 2px;
+  background: #ffe352;
+  mix-blend-mode: multiply;
+}
+
+/* ---- amounts of work ---------------------------------------------------------------- */
+.rc-fig.pad:has(> .ledger),
+.rc-fig.pad:has(> .dns) {
+  justify-content: center;
+}
+.ledger {
+  display: grid;
+  gap: 4px;
+  margin: 0 -14px;
+}
+.ledger li {
+  display: grid;
+  grid-template-columns: minmax(0, 8.4rem) minmax(0, 1fr);
+  gap: 18px;
+  align-items: baseline;
+  padding: 16px 14px;
+  border-radius: 10px;
+  transition: background-color 160ms linear;
+}
+.ledger li.on {
+  background: var(--wash);
+}
+.led-n {
+  font: 500 clamp(1.25rem, 5.4cqw, 1.875rem) / 1.2 var(--sans);
+  letter-spacing: -0.02em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.led-w {
+  color: var(--ink-2);
+  font: 400 0.9375rem/1.4 var(--sans);
+  text-wrap: pretty;
+}
+
+/* ---- this domain's records ------------------------------------------------------------- */
+.dns {
+  display: grid;
+  gap: 8px;
+}
+.dns li {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border-radius: 10px;
+  background: var(--tone-1);
+}
+.dns code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.dns-q {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.dns-q::before {
+  content: "$ ";
+}
+.dns-a {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* ---- a receipt still owed ----------------------------------------------------------------- */
+.slot {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  place-content: center;
+  padding: 24px;
+  border-radius: 10px;
+  background: var(--tone-1);
+  outline: 1.5px dashed var(--tone-3);
+  outline-offset: -1.5px;
+  text-align: center;
+}
+.slot-a {
+  font: 500 0.9375rem/1.4 var(--sans);
+}
+.slot-b {
+  max-width: 16em;
+  color: var(--ink-3);
+  font: 400 0.875rem/1.4 var(--sans);
+  text-wrap: balance;
+}
+
+/* ---- phones and narrow windows: the window rides at the top ----------------------------- */
+@media (max-width: 759.98px) {
+  .side {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    align-self: start;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 8px var(--gutter) 12px;
+    background: var(--paper);
+  }
+  .win {
+    width: 100%;
+    height: 42svh;
+    min-height: 300px;
+    box-shadow:
+      0 1px 2px #1213110f,
+      0 8px 18px -10px #12131138;
+  }
+  .text {
+    padding-top: calc(max(42svh, 300px) + 20px);
+  }
+  .top {
+    height: 56px;
+  }
+  .lede {
+    padding-top: 24px;
+    padding-bottom: 72px;
+  }
+  .part {
+    margin-top: 72px;
+  }
+  .paras {
+    font-size: 1.1875rem;
+  }
+  .rc-src {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+  .ledger li {
+    padding: 8px 14px;
+  }
+  .dns li {
+    padding: 10px 12px 12px;
+  }
+}
+
+/* ---- desktop: two columns, the window pinned at the middle of the screen ---------------- */
+@media (min-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) var(--win-w);
+    column-gap: clamp(40px, 5vw, 88px);
+  }
+  .text {
+    grid-area: 1 / 1;
+  }
+  .side {
+    grid-area: 1 / 2;
+  }
+  .win {
+    position: sticky;
+    top: calc((100svh - var(--win-h)) / 2);
+    width: var(--win-w);
+    height: var(--win-h);
+    border-radius: 18px;
+    transform: perspective(1400px) translate3d(var(--dx), var(--dy), 0) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+  .page {
+    padding-bottom: calc((100svh - var(--win-h)) / 2 + 24px);
+  }
+}
+
+@media (min-width: 1240px) {
+  .part {
+    display: grid;
+    grid-template-columns: var(--names) minmax(0, var(--measure));
+  }
+  .part h2 {
+    margin: 0;
+    /* sits on the first line of the serif beside it */
+    padding-top: 0.42rem;
+  }
+  .lede {
+    padding-top: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win.js .rc,
+  .win.js .rc.on,
+  .claim,
+  .pg-in,
+  .stack picture,
+  .ledger li {
+    transition: none;
+  }
+}

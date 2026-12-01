@@ -1,0 +1,245 @@
+---
+// Prototype C, "Out here": the person, the place and the organizations he
+// works with. Opens on a La Sal Institute print at full bleed with the name in
+// the sky; the pitch is a statement and a ledger whose rows open in place.
+import Proto from "../../layouts/Proto.astro";
+import "../../styles/proto/c.css";
+import { person, statements, where, places, pipeline, research, security, lasal, contact, pics, prints } from "../../proto/copy";
+import type { Pic } from "../../proto/copy";
+
+interface View { key: string; pic: Pic; tall?: Pic; title: string; credit: string; ink: "dark" | "light"; name: "top" | "bottom" }
+const views: View[] = [
+  { key: "arches", pic: prints.arches, tall: prints.archesTall, title: prints.arches.caption, credit: "La Sal Institute", ink: "dark", name: "top" },
+  { key: "night", pic: prints.night, title: prints.night.caption, credit: "La Sal Institute", ink: "light", name: "bottom" },
+  { key: "sunrise", pic: pics.sunrise, title: pics.sunrise.caption, credit: "", ink: "light", name: "bottom" },
+  { key: "tetons", pic: pics.tetonsWide, title: pics.tetonsWide.caption, credit: "", ink: "dark", name: "top" },
+];
+
+const f = pipeline.facts;
+const num = (n: number) => n.toLocaleString("en-US");
+// which row carries which detail
+const detail = ["simplicity", "podcast", "publisher", "fellowship", "lasal", ""];
+const rows = places.map((p, i) => ({ ...p, detail: detail[i] }));
+const outside = [pics.meadow, pics.tetons, pics.wakesurf];
+const strip = [prints.castleton, prints.burro, prints.bigBend];
+const asks = research.asks;
+---
+
+<Proto title="Noah Airmet" proto="c" scheme="dark">
+  <header class="hero" data-view={views[0].key} data-ink={views[0].ink} data-name={views[0].name}>
+    <div class="hero-frame">
+      {
+        views.map((v, i) => (
+          <picture class={`view view-${v.key}`} data-key={v.key} data-ink={v.ink} data-name={v.name} data-title={v.title} data-credit={v.credit} data-on={i === 0 ? "" : undefined} aria-hidden={i === 0 ? undefined : "true"}>
+            {v.tall && i === 0 && <source media="(max-width: 600px)" srcset={v.tall.src} width={v.tall.w} height={v.tall.h} />}
+            {i === 0 ? (
+              <img src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} fetchpriority="high" decoding="async" />
+            ) : (
+              <img data-src={v.pic.src} width={v.pic.w} height={v.pic.h} alt={v.pic.alt} decoding="async" />
+            )}
+          </picture>
+        ))
+      }
+    </div>
+    <nav class="hero-nav" aria-label="Links">
+      <a href={person.resume}>Résumé</a>
+      <a href={`mailto:${person.email}`}>Email</a>
+    </nav>
+    <h1 class="name"><span>Noah</span> <span>Airmet</span></h1>
+    <div class="hero-foot">
+      <p class="hero-cap">
+        <span id="cap-title">{views[0].title}</span>
+        <span id="cap-credit" class="dim">{views[0].credit}</span>
+      </p>
+      <fieldset class="picker" hidden>
+        <legend class="sr">Picture</legend>
+        {
+          views.map((v, i) => (
+            <label>
+              <input class="sr" type="radio" name="view" value={v.key} checked={i === 0} />
+              <span aria-hidden="true">{i + 1}</span>
+              <span class="sr">{v.title}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="say">
+      <div class="say-text">
+        <p class="statement">{statements.data}</p>
+        <p class="where">{where}</p>
+      </div>
+      <figure class="window portrait">
+        <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
+      </figure>
+    </section>
+
+    <section class="ledger" aria-labelledby="h-work">
+      <h2 id="h-work" class="sr">Work</h2>
+      {
+        rows.map((r, i) => {
+          const head = (
+            <>
+              <span class="r-name">{r.name}</span>
+              <span class="r-kind">{r.kind}</span>
+              <span class="r-role">
+                {r.role}
+                {r.kind !== "School" && <span class="dim">{r.since}</span>}
+              </span>
+              <span class="r-n">{r.n}</span>
+              <span class="r-of">{r.of}</span>
+            </>
+          );
+          if (!r.detail) return <div class="row row-flat"><div class="row-head">{head}<span class="r-x" /></div></div>;
+          return (
+            <details class="row" name="work" open={i === 0}>
+              <summary class="row-head">{head}<span class="r-x" aria-hidden="true" /></summary>
+              <div class="row-body">
+                {r.detail === "simplicity" && (
+                  <>
+                    <div class="prose">
+                      <p>{security.day}</p>
+                      <p>{security.policy}</p>
+                      <p><a href={r.href}>simplicitygroup.com</a></p>
+                    </div>
+                    <dl class="counts">
+                      {security.ledger.slice(1).map((c) => (
+                        <div>
+                          <dt>{c.what}</dt>
+                          <dd>{c.n}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                {r.detail === "podcast" && (
+                  <>
+                    <div class="prose">
+                      <p>{pipeline.what}</p>
+                      <p>{pipeline.result}</p>
+                      <dl class="pairs">
+                        <div><dt>Moments scored</dt><dd>{f.scored}</dd></div>
+                        <div><dt>Cut for review</dt><dd>{f.cut}</dd></div>
+                        <div><dt>Approved by a person</dt><dd>{f.approved}</dd></div>
+                      </dl>
+                    </div>
+                    <figure class="chart">
+                      <dl class="pairs readout" aria-live="off">
+                        <div><dt>Day</dt><dd id="d-day">27 Nov</dd></div>
+                        <div><dt>Views</dt><dd id="d-views">0</dd></div>
+                        <div><dt>Running total</dt><dd id="d-cum">0</dd></div>
+                      </dl>
+                      <div id="daily" class="chart-host" />
+                      <figcaption>
+                        <span>{pipeline.dip}</span>
+                        <span class="dim">{num(f.views)} views in all, {f.source}, read {f.read}</span>
+                      </figcaption>
+                    </figure>
+                  </>
+                )}
+                {r.detail === "publisher" && (
+                  <>
+                    <div class="prose">
+                      <p>{pipeline.second}</p>
+                      <p>{security.small}</p>
+                    </div>
+                    <figure class="wanted">
+                      <p>Screenshot wanted: their analytics, 1 to 22 Nov</p>
+                    </figure>
+                  </>
+                )}
+                {r.detail === "fellowship" && (
+                  <>
+                    <div class="prose">
+                      <p>{research.why}</p>
+                      <p>{research.assistant}</p>
+                      <div class="asks" role="group" aria-label="Questions">
+                        {asks.map((a, j) => (
+                          <button type="button" class="ask" data-ask={j} aria-pressed={j === 0 ? "true" : "false"}>{a.ask}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <figure class="cited">
+                      <blockquote id="cite-quote">
+                        <p class="dim" id="cite-lead">{asks[0].lead}</p>
+                        <p id="cite-words">{asks[0].quote}</p>
+                      </blockquote>
+                      <a class="window page" id="page" href={asks[0].href}>
+                        <div class="page-in" id="page-in">
+                          <img id="page-img" src={asks[0].page.img} width={asks[0].page.w} height={asks[0].page.h} alt={`${asks[0].title}, the cited page`} loading="lazy" decoding="async" />
+                        </div>
+                      </a>
+                      <figcaption>
+                        <span id="cite-source">{asks[0].source}</span>
+                        <span class="dim">{research.asksSource}</span>
+                      </figcaption>
+                    </figure>
+                  </>
+                )}
+                {r.detail === "lasal" && (
+                  <>
+                    <div class="prose">
+                      <p>{lasal.what}</p>
+                      <p>{research.library}</p>
+                      <p>{lasal.prints}</p>
+                      <p><a href={lasal.href}>lasalinstitute.org</a></p>
+                    </div>
+                    <div class="strip">
+                      {strip.map((p) => (
+                        <figure>
+                          <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
+                          <figcaption>{p.caption}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </details>
+          );
+        })
+      }
+    </section>
+
+    <section class="outside" aria-labelledby="h-out">
+      <h2 id="h-out" class="sr">Outside</h2>
+      <figure class="bleed">
+        <img src={pics.goats.src} width={pics.goats.w} height={pics.goats.h} alt={pics.goats.alt} loading="lazy" decoding="async" />
+        <figcaption>{pics.goats.caption}</figcaption>
+      </figure>
+      <div class="trio">
+        {
+          outside.map((p) => (
+            <figure>
+              <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact" class="sr">Contact</h2>
+      <p class="statement">{contact.line}</p>
+      <p class="mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+      <ul class="links">
+        <li><a href={person.resume}>Résumé</a></li>
+        <li><a href={person.github}>GitHub</a></li>
+        <li><a href={person.linkedin}>LinkedIn</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="end">
+    <img src={prints.night.src} width={prints.night.w} height={prints.night.h} alt={prints.night.alt} loading="lazy" decoding="async" />
+    <p><span>{prints.night.caption}</span> <a href={lasal.href}>La Sal Institute</a></p>
+  </footer>
+
+  <script>
+    import "../../proto/c.ts";
+  </script>
+</Proto>
