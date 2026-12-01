@@ -1,7 +1,7 @@
-// Live 3D aerial drone loops over the La Sal Mountains in a three-ink 8x8 Bayer
+// Live 3D aerial drone orbit over the La Sal Mountains in a three-ink 8x8 Bayer
 // dithered print (archival paper #F3EEE4, slate #303B48, sandstone #A05B47).
-// Ported from la-sal-institute/prototypes/orbit-loops.html with container-scoped
-// framing, IntersectionObserver auto-pause, and calm orbital drag.
+// Renders 1:1 in physical device pixels via devicePixelContentBoxSize so the
+// 1-bit Bayer dot grid never aliases or drops a scanline on any display/zoom.
 
 import * as THREE from "./three.module.min.js";
 
@@ -12,38 +12,10 @@ const SEE = 44;
 const HOLD_AT = 315;
 const SUN_EL = (27 * Math.PI) / 180;
 const LINE_KM = 0.5;
-const PX = 1;
 const LEVELS = 8;
 
-const LOOPS = {
-  home: {
-    label: "The La Sal Mountains",
-    c: [12, 10],
-    r: 43,
-    h: 9.5,
-    hz: 0.3,
-    lap: 480,
-    near: 0,
-  },
-  castleton: {
-    label: "Castleton Tower & Castle Valley",
-    c: [1.6, -8.6],
-    r: 9.5,
-    h: 4.3,
-    hz: 0.24,
-    lap: 260,
-    near: 9,
-  },
-  river: {
-    label: "The Colorado River at Big Bend",
-    c: [-8.2, -9.6],
-    r: 10,
-    h: 4.6,
-    hz: 0.2,
-    lap: 260,
-    near: 9,
-  },
-};
+// Exact aerial range orbit framing from la-sal-institute/prototypes/orbit-loops.html
+const ORBIT = { cx: 12, cz: 10, r: 43, h: 9.5, hz: 0.3, lap: 480 };
 
 const TOP = [
   "Moab",
@@ -58,9 +30,6 @@ const EXTRA_MARKS = [
   ["Fisher Towers", 38.7249, -109.309],
   ["Delicate Arch", 38.7436, -109.4993],
   ["Slickrock Trail", 38.5822, -109.519],
-  ["The Rectory", 38.6583, -109.3695],
-  ["Adobe Mesa", 38.64, -109.34],
-  ["Big Bend", 38.6486, -109.4797],
 ];
 
 const rgb = (hex) => {
@@ -70,7 +39,6 @@ const rgb = (hex) => {
 const merc = (lat) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 const ease = (dt, k) => 1 - Math.exp(-dt * k);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const mix = (a, b, t) => a + (b - a) * t;
 const compass = (deg) => {
   const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
@@ -143,8 +111,8 @@ async function loadTerrain() {
     (merc(meta.north) - merc(lat)) / (merc(meta.north) - merc(meta.south)),
   ];
 
-  // Main mesh (960 segments balances 15 m peak detail with fast boot)
-  const sx = 960;
+  // Main mesh
+  const sx = 768;
   const sz = Math.round((sx * h) / w);
   const mainGeo = new THREE.PlaneGeometry(W, H, sx, sz);
   mainGeo.rotateX(-Math.PI / 2);
@@ -194,7 +162,7 @@ async function loadTerrain() {
     );
   };
 
-  const bsx = 760;
+  const bsx = 720;
   const bsz = Math.round((bsx * Math.abs(z1 - z0)) / Math.abs(x1 - x0));
   const bn = (bsx + 1) * (bsz + 1);
   const bpos = new Float32Array(bn * 3);
@@ -247,7 +215,6 @@ async function loadTerrain() {
     water,
     w,
     h,
-    metres,
     W,
     H,
     elevation,
@@ -303,10 +270,8 @@ export async function mountDitherOrbit({
   pinsEl,
   titleEl,
   navEl,
-  capTitle,
   capMeta,
   reducedMotion = false,
-  onLoopChange,
 }) {
   const T = await loadTerrain();
   const B = T.wide;
@@ -321,8 +286,8 @@ export async function mountDitherOrbit({
     antialias: false,
     powerPreference: "high-performance",
   });
-  const DPR = Math.max(1, Math.round(Math.min(devicePixelRatio || 1, 2)));
-  renderer.setPixelRatio(DPR);
+  // Always render at exact 1:1 physical device pixels; never rely on DPR scaling.
+  renderer.setPixelRatio(1);
   renderer.autoClear = false;
 
   const SUN = new THREE.Vector3();
@@ -462,7 +427,6 @@ export async function mountDitherOrbit({
     return { maps: [a.texture, b.texture, c.texture], shade };
   }
 
-  // Downsample dem-hi to 1024x1146 for fast GPU AO/ridge bake while keeping crisp 15m mesh geometry
   const bw = 1024;
   const bh = Math.round((bw * T.h) / T.w);
   const bakeMetres = new Float32Array(bw * bh);
@@ -690,6 +654,9 @@ export async function mountDitherOrbit({
   let LH = 1;
   let cssW = 1;
   let cssH = 1;
+  let devW = 1;
+  let devH = 1;
+  let pxDev = 2;
 
   const postMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -700,7 +667,7 @@ export async function mountDitherOrbit({
       pat: { value: patTex },
       res: { value: new THREE.Vector2() },
       low: { value: new THREE.Vector2() },
-      pxDev: { value: PX * DPR },
+      pxDev: { value: 2 },
       levels: { value: LEVELS },
       box: { value: new THREE.Vector4() },
       feather: { value: 20 },
@@ -714,8 +681,9 @@ export async function mountDitherOrbit({
       precision highp float; precision highp sampler2D;
       uniform sampler2D scene, depth, pat; uniform vec2 res, low, nf; uniform vec4 box; uniform float fogD, pxDev, levels, feather; uniform vec3 paper, slate, sand;
       void main() {
+        // Exact integer dot grid in 1:1 physical screen pixels (anchored top-left)
         vec2 p = floor(vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / pxDev);
-        ivec2 c = ivec2(p.x, low.y - 1.0 - p.y);
+        ivec2 c = clamp(ivec2(int(p.x), int(low.y) - 1 - int(p.y)), ivec2(0), ivec2(low) - 1);
         vec4 s = texelFetch(scene, c, 0);
         float th = texelFetch(pat, ivec2(mod(p, 8.0)), 0).r;
         float Ds = s.r, Dr = s.g;
@@ -799,25 +767,42 @@ export async function mountDitherOrbit({
   const ground = (x, z) => (inMap(x, z) ? T.groundY(x, z) : T.yOf(B.elevation(x, z)));
 
   function updateTitleVeil() {
-    if (!titleEl) return;
+    if (!titleEl || cssW <= 0 || cssH <= 0) return;
     const fr = frame.getBoundingClientRect();
     const r = titleEl.getBoundingClientRect();
+    const sx = devW / Math.max(fr.width, 1) / pxDev;
+    const sy = devH / Math.max(fr.height, 1) / pxDev;
     const pad = r.height * 0.2;
     postMat.uniforms.box.value.set(
-      (r.left - fr.left + pad) / PX,
-      (r.top - fr.top + pad) / PX,
-      (r.right - fr.left - pad) / PX,
-      (r.bottom - fr.top - pad) / PX,
+      (r.left - fr.left + pad) * sx,
+      (r.top - fr.top + pad) * sy,
+      (r.right - fr.left - pad) * sx,
+      (r.bottom - fr.top - pad) * sy,
     );
-    postMat.uniforms.feather.value = (r.height * 0.78) / PX;
+    postMat.uniforms.feather.value = r.height * 0.78 * sy;
   }
 
   function resize() {
-    cssW = Math.max(1, Math.round(frame.clientWidth));
-    cssH = Math.max(1, Math.round(frame.clientHeight));
-    renderer.setSize(cssW, cssH, false);
-    LW = Math.ceil(cssW / PX);
-    LH = Math.ceil(cssH / PX);
+    const fr = frame.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cssW = Math.max(1, fr.width);
+    cssH = Math.max(1, fr.height);
+    if (Number.isInteger(dpr)) {
+      devW = Math.max(1, Math.ceil(fr.width) * dpr);
+      devH = Math.max(1, Math.ceil(fr.height) * dpr);
+    } else {
+      devW = Math.max(1, Math.ceil(fr.width * dpr));
+      devH = Math.max(1, Math.ceil(fr.height * dpr));
+    }
+    // Exact integer number of physical pixels per dither dot (2 on 2x, 3 on 3x, 1 on 1x)
+    pxDev = Math.max(1, Math.round(dpr));
+    renderer.setSize(devW, devH, false);
+    // Lock CSS size to exact devW/dpr x devH/dpr so the browser NEVER resamples
+    // a single scanline (overflow: clip on .hero-frame trims any 1px subpixel edge).
+    canvas.style.width = `${devW / dpr}px`;
+    canvas.style.height = `${devH / dpr}px`;
+    LW = Math.ceil(devW / pxDev);
+    LH = Math.ceil(devH / pxDev);
     lowRT?.dispose();
     lowRT = new THREE.WebGLRenderTarget(LW, LH, {
       minFilter: THREE.NearestFilter,
@@ -828,12 +813,12 @@ export async function mountDitherOrbit({
     const u = postMat.uniforms;
     u.scene.value = lowRT.texture;
     u.depth.value = lowRT.depthTexture;
-    u.res.value.set(cssW * DPR, cssH * DPR);
+    u.res.value.set(devW, devH);
     u.low.value.set(LW, LH);
-    u.pxDev.value = PX * DPR;
+    u.pxDev.value = pxDev;
     u.levels.value = LEVELS;
     updateTitleVeil();
-    camera.aspect = LW / LH;
+    camera.aspect = devW / devH;
     camera.fov = camera.aspect < 0.8 ? 62 : 40;
     camera.updateProjectionMatrix();
     air.pixAngle.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / LH;
@@ -841,8 +826,6 @@ export async function mountDitherOrbit({
   }
 
   const Q = new URLSearchParams(location.search);
-  const startKey = LOOPS[Q.get("loop")] ? Q.get("loop") : "home";
-  const shape = (L) => ({ cx: L.c[0], cz: L.c[1], r: L.r, h: L.h, hz: L.hz, lap: L.lap });
   const O = {
     th: ((Q.has("a") ? Number(Q.get("a")) : HOLD_AT) * Math.PI) / 180,
     om: 0,
@@ -850,52 +833,11 @@ export async function mountDitherOrbit({
     grab: false,
     orbit: !reducedMotion && Q.get("orbit") !== "0",
     tags: Q.get("tags") !== "0",
-    loop: startKey,
-    fly: null,
   };
-  const cur = shape(LOOPS[startKey]);
 
-  const along = (A, Bq, s, lift) => ({
-    cx: mix(A.cx, Bq.cx, s),
-    cz: mix(A.cz, Bq.cz, s),
-    r: Math.exp(mix(Math.log(A.r), Math.log(Bq.r), s)),
-    hz: mix(A.hz, Bq.hz, s),
-    lap: mix(A.lap, Bq.lap, s),
-    h: mix(A.h, Bq.h, s) + lift * Math.sin(Math.PI * s) ** 2,
-  });
-
-  function sortPins(key) {
-    const L = LOOPS[key];
-    pins.sort(
-      L.near
-        ? (a, b) =>
-            Math.hypot(a.pos.x - L.c[0], a.pos.z - L.c[1]) -
-            Math.hypot(b.pos.x - L.c[0], b.pos.z - L.c[1])
-        : (a, b) => a.rank - b.rank || a.i - b.i,
-    );
-  }
-  sortPins(startKey);
-
-  function go(key) {
-    if (!LOOPS[key]) return;
-    if (key === O.loop && !O.fly) return;
-    const A = { ...cur };
-    const Bq = shape(LOOPS[key]);
-    let lift = 0;
-    for (let i = 4; i < 45; i++) {
-      const s = i / 48;
-      const q = along(A, Bq, s, 0);
-      const x = q.cx + q.r * Math.sin(O.th);
-      const z = q.cz - q.r * Math.cos(O.th);
-      lift = Math.max(lift, (ground(x, z) + 1.5 - q.h) / Math.sin(Math.PI * s) ** 2);
-    }
-    O.fly = { A, B: Bq, t: 0, T: reducedMotion ? 0.01 : 5.5, lift };
-    O.loop = key;
-    sortPins(key);
-    if (capTitle) capTitle.textContent = LOOPS[key].label;
-    onLoopChange?.(key);
-    requestSingleRender();
-  }
+  let visible = true;
+  let raf = 0;
+  let last = performance.now();
 
   function setOrbit(on) {
     O.orbit = !!on;
@@ -920,18 +862,10 @@ export async function mountDitherOrbit({
   setTags(O.tags, false);
 
   function step(dt) {
-    if (O.orbit || O.fly) O.t += dt;
-    if (O.fly) {
-      const f = O.fly;
-      f.t += dt;
-      const u = Math.min(f.t / f.T, 1);
-      const s = u * u * u * (u * (u * 6 - 15) + 10);
-      Object.assign(cur, along(f.A, f.B, s, f.lift));
-      if (u >= 1) O.fly = null;
-    }
+    if (O.orbit) O.t += dt;
     if (!O.grab) {
       if (O.orbit) {
-        O.om += ((2 * Math.PI) / cur.lap - O.om) * ease(dt, 0.9);
+        O.om += ((2 * Math.PI) / ORBIT.lap - O.om) * ease(dt, 0.9);
       } else {
         O.om *= 1 - ease(dt, 3.2);
         if (Math.abs(O.om) < 1e-4) O.om = 0;
@@ -941,13 +875,17 @@ export async function mountDitherOrbit({
   }
 
   function placeCamera() {
-    air.vis.value = cur.r + SEE;
-    air.dip.value = cur.h / air.vis.value;
-    const hz = camera.aspect < 0.8 ? cur.hz + 0.04 : cur.hz;
+    air.vis.value = ORBIT.r + SEE;
+    air.dip.value = ORBIT.h / air.vis.value;
+    const hz = camera.aspect < 0.8 ? ORBIT.hz + 0.04 : ORBIT.hz;
     const pitch =
       -Math.atan((1 - 2 * hz) * Math.tan((camera.fov * Math.PI) / 360)) -
       Math.atan(air.dip.value);
-    camera.position.set(cur.cx + cur.r * Math.sin(O.th), cur.h, cur.cz - cur.r * Math.cos(O.th));
+    camera.position.set(
+      ORBIT.cx + ORBIT.r * Math.sin(O.th),
+      ORBIT.h,
+      ORBIT.cz - ORBIT.r * Math.cos(O.th),
+    );
     camera.rotation.set(pitch, -(O.th + Math.PI), 0, "YXZ");
     camera.updateMatrixWorld();
   }
@@ -980,7 +918,7 @@ export async function mountDitherOrbit({
     const tags = [...fixed];
     const poles = [];
     let shown = 0;
-    const cap = LOOPS[O.loop].near && !O.fly ? LOOPS[O.loop].near : w < 640 ? 6 : 12;
+    const cap = w < 640 ? 6 : 12;
 
     for (const l of pins) {
       if (!l.wide) {
@@ -1051,7 +989,7 @@ export async function mountDitherOrbit({
       shaded = true;
     }
     air.time.value = O.t;
-    air.fogD.value = 60 * (1 + cur.h * 0.32);
+    air.fogD.value = 60 * (1 + ORBIT.h * 0.32);
     renderer.setRenderTarget(lowRT);
     renderer.clear();
     renderer.render(scene, camera);
@@ -1059,14 +997,14 @@ export async function mountDitherOrbit({
     renderer.render(postScene, orth);
     updateLabels();
     const deg = Math.round(((((O.th * 180) / Math.PI) % 360) + 360) % 360);
-    const meta = `${String(deg).padStart(3, "0")}° ${compass(deg)} · ${Math.round(cur.r)} km out`;
+    const meta = `${String(deg).padStart(3, "0")}° ${compass(deg)} · ${ORBIT.r} km out`;
     if (capMeta && meta !== lastMeta) {
       lastMeta = meta;
       capMeta.textContent = meta;
     }
   }
 
-  // Calm orbital drag on the hero frame (never interferes with nav links or native image drag)
+  // Calm orbital drag on the hero frame (never triggers native browser image drag)
   let drag = null;
   frame.setAttribute("data-live", "");
   frame.addEventListener("dragstart", (e) => e.preventDefault());
@@ -1099,11 +1037,6 @@ export async function mountDitherOrbit({
   };
   frame.addEventListener("pointerup", endDrag);
   frame.addEventListener("pointercancel", endDrag);
-
-  // Lifecycle & visibility
-  let visible = true;
-  let raf = 0;
-  let last = performance.now();
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -1139,7 +1072,7 @@ export async function mountDitherOrbit({
     last = now;
     step(dt);
     render();
-    if (O.orbit || O.fly || O.grab || Math.abs(O.om) > 1e-4) {
+    if (O.orbit || O.grab || Math.abs(O.om) > 1e-4) {
       raf = requestAnimationFrame(tick);
     }
   }
@@ -1157,14 +1090,8 @@ export async function mountDitherOrbit({
   if (O.orbit) ensureLoop();
 
   return {
-    go,
     setOrbit,
     setTags,
-    refreshVeil: () => {
-      updateTitleVeil();
-      for (const l of pins) l.wide = 0;
-      render();
-    },
     state: O,
   };
 }

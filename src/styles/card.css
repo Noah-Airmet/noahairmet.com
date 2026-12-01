@@ -59,10 +59,11 @@
 }
 
 .card-lede {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 26px;
+  font-weight: 450;
   line-height: 1.22;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .card-domain {

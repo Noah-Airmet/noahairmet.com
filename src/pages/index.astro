@@ -45,11 +45,6 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
         <span class="dim">Drag to orbit</span>
       </p>
       <div class="hero-controls">
-        <div class="loop-picker" id="loop-picker" role="group" aria-label="Aerial camera loop">
-          <button type="button" data-loop="home" aria-pressed="true">01 Range</button>
-          <button type="button" data-loop="castleton" aria-pressed="false">02 Castleton</button>
-          <button type="button" data-loop="river" aria-pressed="false">03 River</button>
-        </div>
         <button type="button" class="hero-toggle" id="btn-tags" aria-pressed="true">Tags</button>
         <button type="button" class="hero-toggle" id="btn-orbit" aria-pressed="true">Orbit</button>
       </div>
@@ -261,17 +256,6 @@ const notes = (await getCollection("writing")).sort((a, b) => b.data.date.valueO
   </main>
 
   <footer class="end">
-    <div class="end-print">
-      <img
-        src="/img/lasal-castleton-dither.webp"
-        width="1600"
-        height="1000"
-        alt="A three-ink dithered aerial view of Castleton Tower, Castle Valley, and Fisher Towers"
-        draggable="false"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
     <p class="end-meta">
       <span>38.4385° N, 109.2292° W · La Sal Mountains, Utah</span>
       <span><a href={site.lasal}>La Sal Institute</a> · Terrain: USGS 3DEP, © OpenStreetMap</span>

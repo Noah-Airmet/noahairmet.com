@@ -1,16 +1,16 @@
-/* Reading pages (/writing/, /writing/[slug]/, /404) in the archival paper palette. */
+/* Reading pages (/writing/, /writing/[slug]/, /404) in Geist + Geist Mono. */
 
 .read-page {
   max-width: 780px;
-  padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(96px, 12vw, 160px);
+  padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(80px, 10vw, 140px);
 }
 
 .page-title {
   font-family: var(--display);
   font-size: clamp(2.25rem, 1.4rem + 3vw, 3.6rem);
-  font-weight: var(--display-weight);
-  line-height: 1.05;
-  letter-spacing: var(--display-track);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -24,9 +24,11 @@
 
 .article-lede {
   max-width: 38ch;
-  font-family: var(--serif);
-  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
-  line-height: 1.35;
+  font-family: var(--sans);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.42rem);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -41,14 +43,9 @@
 
 .essay {
   max-width: 62ch;
-  font-family: var(--serif);
-  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
-  line-height: 1.68;
-}
-html[data-type="pixel"] .essay,
-html[data-type="atlas"] .essay {
   font-family: var(--sans);
   font-size: clamp(1.02rem, 0.98rem + 0.18vw, 1.12rem);
+  line-height: 1.68;
 }
 
 .essay > * + * {
@@ -57,8 +54,8 @@ html[data-type="atlas"] .essay {
 
 .essay h2 {
   margin-top: 2.3em;
-  font-family: var(--kicker-font);
-  font-size: 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -129,11 +126,11 @@ html[data-type="atlas"] .essay {
 }
 
 .w-title {
-  font-family: var(--serif);
-  font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.75rem);
-  font-weight: var(--serif-weight);
+  font-family: var(--sans);
+  font-size: clamp(1.32rem, 1.08rem + 0.65vw, 1.7rem);
+  font-weight: 500;
   line-height: 1.18;
-  letter-spacing: var(--serif-track);
+  letter-spacing: -0.025em;
   transition: color 140ms var(--ease);
 }
 
