@@ -26,7 +26,6 @@ export const statements = {
     "I find the work that's eating people's time, build automated pipelines for it, and tighten security along the way so the new tools don't open new holes.",
   ],
   both: "I work in security and I build data pipelines. Small teams hire me to do both at once, so the automation they get is something they can check.",
-  data: "I do data analytics and automation for small media teams and nonprofits, and security for the systems that run it.",
   short: "I contract with small organizations to automate their work and secure it.",
 };
 
@@ -200,7 +199,7 @@ export const out = {
     },
     {
       name: "@transfigurism", kind: "Fellowship", role: "Lead Technical Fellow", since: "Since Nov 2026",
-      what: "A public think tank working on AI, the future, and policy. I'm its first fellow, and I own its technical direction and the systems that run it.",
+      what: "Research fellow at a public think tank working on AI, the future, and policy.",
       href: "https://x.com/transfigurism", link: "x.com/transfigurism", detail: "fellowship",
       body: [
         "So far that has meant automating their publishing with the marketing manager, building the research assistant on their site, and setting the technical standards and tooling that later fellows and volunteer engineers build on (including how the organization uses AI in its own operations).",
