@@ -81,7 +81,7 @@ export const home = {
       links: [{ label: "x.com/transfigurism", href: site.mta }],
       detail: "fellowship",
       body: [
-        "I'm the first fellow at the Utah Center for Technology and Human Flourishing, reporting to the president and CEO. I've been helping set up the technical standards and AI workflows that future fellows and volunteer engineers will use, along with building the research assistant on their site.",
+        "I'm the first fellow at the MTA's new research branch, reporting to the president and CEO. I've been helping set up the technical standards and AI workflows that future fellows and volunteer engineers will use, along with building the research assistant on their site.",
       ],
       pairs: [
         { k: "web pages indexed", v: "2,700+" },
