@@ -99,15 +99,15 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  padding: 4px 6px 3px;
+  padding: 4px 7px;
   background: var(--paper);
   color: var(--slate);
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
   white-space: nowrap;
   transition: transform 0.4s var(--ease);
 }
@@ -144,19 +144,20 @@
   justify-self: end;
   z-index: 3;
   margin: 18px 18px 0 0;
+  padding: 4px;
   display: flex;
   flex-wrap: wrap;
+  gap: 2px;
   background: var(--paper);
   color: var(--slate);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
+  font-family: var(--sans);
+  font-size: var(--meta-size);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-track);
 }
 .hero-nav a {
-  padding: 11px 12px 10px;
+  padding: 8px 11px;
   text-decoration: none;
   transition: color 120ms var(--ease), background-color 120ms var(--ease);
 }
@@ -209,10 +210,9 @@
   aspect-ratio: 1086 / 1448;
 }
 .portrait-cap {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-track);
   color: var(--ink-2);
 }
 
@@ -256,10 +256,9 @@ summary.row-head:hover {
   letter-spacing: -0.025em;
 }
 .r-kind {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-track);
   color: var(--ink-2);
 }
 .r-role {
@@ -270,11 +269,11 @@ summary.row-head:hover {
   line-height: 1.38;
 }
 .r-role .dim {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
+  font-family: var(--sans);
+  font-size: var(--meta-size);
   font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--meta-track);
 }
 .r-what {
   grid-column: 4 / 6;
@@ -333,10 +332,9 @@ summary .r-x::after {
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-top: 1em;
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 @supports (interpolate-size: allow-keywords) {
@@ -374,8 +372,9 @@ summary .r-x::after {
   color: var(--ink-2);
 }
 .pairs dd {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* quiet counts list inside expanded rows */
@@ -394,9 +393,10 @@ summary .r-x::after {
 }
 .counts dd {
   grid-column: 1;
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--slate);
   text-align: right;
   white-space: nowrap;
@@ -414,9 +414,10 @@ summary .r-x::after {
   font-size: 0.875rem;
 }
 .chart figcaption .dim {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: 0.04em;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--meta-track);
 }
 .readout {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -430,10 +431,9 @@ summary .r-x::after {
   gap: 2px;
 }
 .readout dt {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-track);
 }
 .readout dd {
   font-family: var(--display);
@@ -456,7 +456,8 @@ summary .r-x::after {
 }
 .fig-daily .axis text {
   fill: var(--ink-2);
-  font: 11px var(--mono);
+  font: 12px var(--sans);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .fig-daily .mark {
   stroke: var(--rule-strong);
@@ -480,10 +481,9 @@ summary .r-x::after {
 .bleed figcaption {
   margin-top: 8px;
   color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-track);
 }
 
 /* ---- one episode: audience signal instrument (3-ink palette) ----------- */
@@ -506,11 +506,10 @@ summary .r-x::after {
   height: 34px;
   padding-inline: 14px;
   color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
+  font-family: var(--sans);
+  font-size: var(--meta-size);
   font-weight: 500;
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-track);
   line-height: 1;
 }
 .run-steps button + button {
@@ -541,8 +540,9 @@ summary .r-x::after {
 }
 .run-list dd,
 .run-tip dd {
-  font-family: var(--mono);
-  font-weight: 500;
+  font-family: var(--sans);
+  font-weight: 550;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .run-tally dd,
 .run-all dd {
@@ -559,10 +559,10 @@ summary .r-x::after {
 }
 .run-all-name {
   color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  font-weight: 500;
+  letter-spacing: var(--meta-track);
   line-height: 1.4;
 }
 .run-tally {
@@ -620,7 +620,8 @@ summary .r-x::after {
 }
 .ridge .axis text {
   fill: var(--ink-2);
-  font: 11px var(--mono);
+  font: 12px var(--sans);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .slice {
   fill: var(--sig);
@@ -643,7 +644,7 @@ summary .r-x::after {
 }
 .m .score {
   fill: var(--ink);
-  font: 600 12px var(--mono);
+  font: 600 12px var(--sans);
   font-variant-numeric: lining-nums tabular-nums;
   opacity: 0;
 }
@@ -826,10 +827,10 @@ summary .r-x::after {
   transition: color 140ms var(--ease);
 }
 .note-date {
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--meta-track);
   color: var(--ink-2);
 }
 .note-desc {
@@ -880,10 +881,9 @@ summary .r-x::after {
   flex-wrap: wrap;
   gap: 10px 28px;
   margin-top: clamp(24px, 3vw, 38px);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 /* ---- clean archival colophon footer ------------------------------------ */
@@ -896,10 +896,9 @@ summary .r-x::after {
   justify-content: space-between;
   gap: 8px 24px;
   padding: 18px var(--gutter) 28px;
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-track);
   color: var(--ink-2);
 }
 

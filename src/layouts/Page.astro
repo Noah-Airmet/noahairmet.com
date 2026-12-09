@@ -1,7 +1,6 @@
 ---
 import "../styles/theme.css";
 import geist from "../fonts/geist.woff2?url";
-import geistMono from "../fonts/geist-mono.woff2?url";
 import { absoluteUrl, pageTitle, site } from "../site";
 
 interface Props {
@@ -56,7 +55,6 @@ const fullTitle = pageTitle(title);
     <meta name="twitter:image" content={absoluteUrl(site.card.image)} />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

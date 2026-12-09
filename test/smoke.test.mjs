@@ -127,8 +127,8 @@ test("styles are external, fonts self-hosted, reduced motion honored", () => {
   const assets = walk(join(dist, "_astro"));
   const css = assets.filter((f) => f.endsWith(".css")).map((f) => readFileSync(f, "utf8")).join("\n");
   assert.match(css, /prefers-reduced-motion/);
-  assert.ok(assets.filter((f) => f.endsWith(".woff2")).length >= 3, "Newsreader and Schibsted Grotesk are self-hosted");
-  assert.doesNotMatch(css, /Instrument Serif/i, "Instrument Serif is banned");
+  assert.ok(assets.filter((f) => f.endsWith(".woff2")).length >= 2, "Geist regular and italic are self-hosted");
+  assert.doesNotMatch(css, /Instrument Serif|Geist Mono/i, "Instrument Serif and Geist Mono are retired");
 });
 
 test("rss carries the writing", () => {

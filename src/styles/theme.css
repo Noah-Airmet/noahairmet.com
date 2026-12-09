@@ -1,7 +1,7 @@
 /* Cartographic Paper theme for noahairmet.com:
    Three flat archival inks matching the 3D Bayer-dithered La Sal Mountains
    (#F3EEE4 paper, #303B48 slate, #A05B47 sandstone) with self-hosted
-   Geist (variable + italic) and Geist Mono. */
+   Geist (variable + italic). */
 
 @font-face {
   font-family: "Geist";
@@ -14,12 +14,6 @@
   src: url("../fonts/geist-italic.woff2") format("woff2");
   font-weight: 100 900;
   font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("../fonts/geist-mono.woff2") format("woff2");
-  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -42,9 +36,8 @@
   --display-track: -0.044em;
   --display-line: 0.94;
   --sans: "Geist", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, monospace;
-  --mono-size: 0.72rem;
-  --mono-track: 0.08em;
+  --meta-size: 0.8125rem;
+  --meta-track: -0.005em;
 
   --gutter: clamp(16px, 3.6vw, 56px);
   --plate: clamp(12px, 1.6vw, 24px);
@@ -173,10 +166,9 @@ footer a:hover {
   padding: 8px 14px;
   background: var(--slate);
   color: var(--paper);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: var(--meta-size);
+  font-weight: 500;
   text-decoration: none;
 }
 .skip:focus {
@@ -203,19 +195,18 @@ header.bar nav {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: -8px;
+  margin-left: -10px;
 }
 header.bar a {
   display: inline-flex;
   align-items: center;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 11px;
   color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
+  font-family: var(--sans);
+  font-size: 0.84rem;
   font-weight: 500;
-  letter-spacing: var(--mono-track);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-track);
   text-decoration: none;
   white-space: nowrap;
   transition: color 140ms var(--ease), background-color 140ms var(--ease);
