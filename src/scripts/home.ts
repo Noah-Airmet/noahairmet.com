@@ -65,8 +65,22 @@ function lettering() {
   return [...document.querySelectorAll(".top nav, .top .me"), ...words[Math.round(p)].querySelectorAll(":scope > div, .essays > li")].map((e) => e.getBoundingClientRect());
 }
 
-addEventListener("scroll", show, { passive: true });
-addEventListener("resize", show);
+// A window that changes size keeps its scene: the page is measured in window heights.
+let at = 0;
+let tall = scenes[0].offsetHeight;
+addEventListener("scroll", () => {
+  if (scenes[0].offsetHeight === tall) at = hour();
+  show();
+}, { passive: true });
+addEventListener("resize", () => {
+  if (scenes[0].offsetHeight !== tall) {
+    tall = scenes[0].offsetHeight;
+    const i = Math.floor(at);
+    scrollTo({ top: scenes[i].offsetTop + (at - i) * scenes[i].offsetHeight, behavior: "instant" });
+  }
+  show();
+});
+at = hour();
 show();
 
 // Tabbing to a link in another scene brings that scene up.

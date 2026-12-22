@@ -5,14 +5,14 @@
   font-family: "Geist";
   src: url("../fonts/geist.woff2") format("woff2");
   font-weight: 100 900;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "Geist";
   src: url("../fonts/geist-italic.woff2") format("woff2");
   font-weight: 100 900;
   font-style: italic;
-  font-display: swap;
+  font-display: block;
 }
 
 :root {
@@ -210,7 +210,7 @@ header.bar .home {
   }
 }
 
-/* ---- cross-document transitions & reading progress --------------------- */
+/* ---- cross-document transitions ----------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -221,27 +221,6 @@ header.bar .home {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 240ms;
-  }
-  @supports (animation-timeline: scroll()) {
-    [data-reading] header.bar::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 2px;
-      background: var(--sand);
-      transform-origin: 0 50%;
-      animation: read-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-}
-
-@keyframes read-progress {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
   }
 }
 

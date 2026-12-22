@@ -11,8 +11,6 @@ interface Props {
   here?: "home" | "writing";
   /** Show the top navigation bar (used on inner pages, omitted on full-bleed home and share card). */
   bar?: boolean;
-  /** An essay: the bar carries a scroll progress line along its bottom edge. */
-  reading?: boolean;
   /** The color behind the browser's own bars. */
   themeColor?: string;
 }
@@ -24,14 +22,13 @@ const {
   noindex = false,
   here,
   bar = true,
-  reading = false,
   themeColor = "#f1f2f8",
 } = Astro.props;
 const fullTitle = pageTitle(title);
 ---
 
 <!doctype html>
-<html lang="en" data-here={here} data-reading={reading ? "" : undefined}>
+<html lang="en" data-here={here}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
