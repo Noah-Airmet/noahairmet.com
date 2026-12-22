@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -147,4 +148,10 @@ test("built pages do not contain broken internal links", () => {
       assert.ok(existsSync(target), `${file} links to missing ${pathname}`);
     }
   }
+});
+
+test("the résumé on the web leaves out the phone number", () => {
+  const text = execFileSync("pdftotext", [join(dist, "resume/noah-airmet-resume.pdf"), "-"], { encoding: "utf8" });
+  assert.match(text, /noah\.airmet@icloud\.com/);
+  assert.doesNotMatch(text, /\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/);
 });
