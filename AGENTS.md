@@ -4,12 +4,18 @@ Noah Airmet's personal site. Astro static pages served as Workers static assets 
 Worker `noahairmet-com` (`noahairmet.com` and `www`). `docs/BEE-APP.md` covers Katie's
 workout app at `/bee`; read it before touching `public/bee/`.
 
-- Home: `src/pages/index.astro`, `src/styles/home.css`, `src/data/content.ts`; the 3D La
-  Sal hero is `src/scripts/lasal/` + `public/lasal/` (real USGS 3DEP DEM).
+- Home: `src/pages/index.astro`, `src/styles/home.css`, `src/scripts/home.ts`, words in
+  `src/data/content.ts`. One fixed view of the La Sals (USGS 3DEP), one scene of words to an
+  hour of the day; `src/scripts/lasal/hours.js` holds the hours and how the range sits in the
+  window, `day.js` draws it. A new job needs a new hour, and `test/smoke.test.mjs` counts them.
+- The still pictures in `public/img/range/` hold the view until the live drawing is up, and
+  stay where there is no WebGL. After a change to `hours.js` or the look of `day.js`, redraw
+  them against a running dev server: `node scripts/stills.mjs`.
+- `node scripts/range.mjs` packs the elevation data the page loads (`public/lasal/*.bin`).
 - Writing: `src/content/writing/` (`/writing/`, `/rss.xml`).
 - Share card: `node scripts/card.mjs` against a running dev server, then bump `?v=` in
   `src/site.ts`.
-- Fonts are self-hosted Newsreader and Schibsted Grotesk. Instrument Serif is banned.
+- The font is self-hosted Geist. Instrument Serif is banned.
 
 ## Copy and privacy
 
@@ -29,4 +35,5 @@ npx wrangler versions upload  # preview URL without touching production
 npm run deploy                # verify, then production
 ```
 
-Pushing to GitHub does not deploy.
+Pushing to GitHub does not deploy. Noah browses in Safari, so a look change gets checked in the
+real Safari on the iMac as well as in Playwright.

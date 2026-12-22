@@ -1,7 +1,5 @@
-/* Cartographic Paper theme for noahairmet.com:
-   Three flat archival inks matching the 3D Bayer-dithered La Sal Mountains
-   (#F3EEE4 paper, #303B48 slate, #A05B47 sandstone) with self-hosted
-   Geist (variable + italic). */
+/* noahairmet.com: the inks of the home page at dawn (src/scripts/lasal/hours.js)
+   on a pale sky, set in self-hosted Geist (variable + italic). */
 
 @font-face {
   font-family: "Geist";
@@ -18,18 +16,15 @@
 }
 
 :root {
-  --paper: #f3eee4;
-  --ground: #f3eee4;
-  --raised: #eae3d4;
-  --sunk: #e1d8c6;
-  --slate: #303b48;
-  --ink: #242e3a;
-  --ink-2: #525f6d;
-  --ink-3: #b3ac9e;
-  --rule: #303b4826;
-  --rule-strong: #303b4852;
-  --sand: #a05b47;
-  --glow: #a05b47;
+  --paper: #f1f2f8;
+  --ground: #f1f2f8;
+  --raised: #e3e6f2;
+  --slate: #4c4a78;
+  --ink: #1f2440;
+  --ink-2: #545a78;
+  --rule: #1f244022;
+  --rule-strong: #1f244052;
+  --sand: #b4503d;
 
   --display: "Geist", system-ui, sans-serif;
   --display-weight: 540;
@@ -39,10 +34,10 @@
   --meta-size: 0.8125rem;
   --meta-track: -0.005em;
 
-  --gutter: clamp(16px, 3.6vw, 56px);
+  --gutter: clamp(20px, 3.9vw, 60px);
   --plate: clamp(12px, 1.6vw, 24px);
   --r: 0px;
-  --bar: 56px;
+  --bar: 64px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -175,7 +170,7 @@ footer a:hover {
   top: 12px;
 }
 
-/* ---- inner-page top bar (writing, essays, 404) ------------------------- */
+/* ---- inner-page top bar (writing, essays, 404), set like the home page's -- */
 header.bar {
   position: sticky;
   top: 0;
@@ -183,49 +178,36 @@ header.bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   height: var(--bar);
   padding: 0 var(--gutter);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  border-bottom: 1px solid var(--rule);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: var(--paper);
 }
 header.bar nav {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: -10px;
+  gap: 26px;
 }
 header.bar a {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 11px;
-  color: var(--ink-2);
-  font-family: var(--sans);
-  font-size: 0.84rem;
-  font-weight: 500;
-  letter-spacing: var(--meta-track);
+  padding: 8px 0;
+  font-size: 16px;
+  letter-spacing: -0.008em;
   text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
   white-space: nowrap;
-  transition: color 140ms var(--ease), background-color 140ms var(--ease);
 }
-header.bar a:hover,
-header.bar a[aria-current="page"] {
-  color: var(--ink);
-  background: var(--raised);
+header.bar a:hover {
+  text-decoration-line: underline;
 }
 header.bar .home {
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 550;
-  letter-spacing: -0.025em;
-  text-transform: none;
-  color: var(--ink);
+  font-weight: 560;
 }
-header.bar .bar-end {
-  margin-right: -10px;
+@media (max-width: 760px) {
+  header.bar nav {
+    gap: 20px;
+  }
+  header.bar nav a:first-child {
+    display: none;
+  }
 }
 
 /* ---- cross-document transitions & reading progress --------------------- */

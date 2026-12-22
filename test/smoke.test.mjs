@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { FRAMINGS, HOURS } from "../src/scripts/lasal/hours.js";
 
 const root = new URL("../", import.meta.url).pathname;
 const dist = join(root, "dist");
@@ -51,17 +52,30 @@ test("pages carry the accessibility and metadata basics", () => {
 test("the home page says who Noah is in real text, and how to reach him", () => {
   const home = read("index.html");
   assert.match(home, /<h1 class="name"><span>Noah<\/span> <span>Airmet<\/span><\/h1>/);
+  assert.match(home, /AI &amp; Security Systems Engineer/);
+  assert.match(home, /href="https:\/\/ancientamericafoundation\.org"/);
   assert.match(home, /Lead Technical Fellow/);
   assert.match(home, /La Sal Institute/);
   assert.match(home, /href="https:\/\/x\.com\/transfigurism"/);
   assert.match(home, /href="https:\/\/x\.com\/AirmetNoah"/);
   assert.match(home, /href="\/resume\/noah-airmet-resume\.pdf"/);
   assert.match(home, /href="mailto:noah\.airmet@icloud\.com"/);
-  assert.doesNotMatch(home, /class="writing-band"/);
-  assert.doesNotMatch(home, /class="hero-foot"/);
+  assert.doesNotMatch(home, /<meta name="robots"/);
+  assert.doesNotMatch(home, /<a [^>]*href="https:\/\/noahairmet\.com/, "links stay within the site");
 });
 
-test("3D La Sal terrain assets and chosen photos are shipped", () => {
+test("each scene on the home page has its hour, and each hour its stills", () => {
+  const home = read("index.html");
+  assert.equal([...home.matchAll(/<section class="scene"/g)].length, HOURS.length);
+  for (const id of ["work", "writing", "contact"]) assert.match(home, new RegExp(`<section class="scene" id="${id}"`));
+  for (const h of HOURS) for (const f of FRAMINGS) {
+    const still = `img/range/${h.name}-${f.name}.webp`;
+    assert.ok(existsSync(join(dist, still)), still);
+  }
+  for (const file of ["near.bin", "wide.bin", "lines.json"]) assert.ok(existsSync(join(dist, "lasal", file)), file);
+});
+
+test("the full elevation data and earlier photos keep their addresses", () => {
   for (const file of [
     "lasal/dem.json",
     "lasal/dem-hi.json",

@@ -1,222 +1,107 @@
 ---
+import { getCollection } from "astro:content";
 import Page from "../layouts/Page.astro";
 import "../styles/home.css";
-import { home, pics, prints } from "../data/content";
-import { eps } from "../scripts/figures";
-import { site } from "../site";
+import { home } from "../data/content";
+import { FRAMINGS, HOURS } from "../scripts/lasal/hours.js";
+import { isoDate, longDate, site } from "../site";
 
-const f = home.pipelineFacts;
-const num = (n: number) => n.toLocaleString("en-US");
-const rows = home.rows;
-const RUN_AT = 14;
-const runEp = eps[RUN_AT];
-const outside = [pics.waterski, pics.skiing, pics.goatsScree, pics.slot, pics.snowmobile];
-const strip = [prints.castleton, prints.burro, prints.bigBend];
+const essays = (await getCollection("writing")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 2);
+const still = (framing: string) => `/img/range/${HOURS[0].name}-${framing}.webp`;
+const [tall, short, wide] = FRAMINGS;
 ---
 
-<Page here="home" bar={false}>
-  <header class="hero">
-    <div class="hero-frame" id="hero-frame">
-      <img
-        class="hero-poster"
-        src="/img/lasal-aerial-dither.webp"
-        width="1600"
-        height="1000"
-        alt="A three-ink dithered aerial print of the La Sal Mountains, Castle Valley, and the Colorado River"
-        draggable="false"
-        fetchpriority="high"
-        decoding="async"
-      />
-      <div class="pins" id="pins" aria-hidden="true"></div>
-    </div>
-    <nav class="hero-nav" id="hero-nav" aria-label="Links">
+<Page here="home" bar={false} themeColor={HOURS[0].top}>
+  <div id="range" role="img" aria-label={home.range}>
+    <picture>
+      <source media={tall.media} srcset={still(tall.name)} />
+      <source media={short.media} srcset={still(short.name)} />
+      <img src={still(wide.name)} alt="" fetchpriority="high" draggable="false" />
+    </picture>
+  </div>
+
+  <header class="top">
+    <a class="me" href="#main">Noah Airmet</a>
+    <nav aria-label="Site">
       <a href="#work">Work</a>
+      <a href="#writing">Writing</a>
       <a href={site.resume}>Résumé</a>
       <a href={`mailto:${site.email}`}>Email</a>
     </nav>
-    <h1 class="name"><span>Noah</span> <span>Airmet</span></h1>
   </header>
 
   <main id="main">
-    <section class="say">
-      <div class="say-text">
-        <p class="statement">{home.statement}</p>
-        {home.where && <p class="where">{home.where}</p>}
-      </div>
-      <figure class="window portrait">
-        <img src={pics.headshot.src} width={pics.headshot.w} height={pics.headshot.h} alt={pics.headshot.alt} loading="lazy" decoding="async" />
-      </figure>
-    </section>
-
-    <section class="ledger-wrap" id="work" aria-labelledby="h-work">
-      <h2 id="h-work" class="sr">Work</h2>
-      <div class="ledger">
-        {
-          rows.map((r) => {
-            const head = (
-              <>
-                <span class="r-name">{r.name}</span>
-                <span class="r-kind">{r.kind}</span>
-                <span class="r-role">
-                  {r.role}
-                  {r.since && <span class="dim">{r.since}</span>}
-                </span>
-                <span class="r-what">{r.what}</span>
-              </>
-            );
-            if (!r.detail) return <div class="row row-flat"><div class="row-head">{head}<span class="r-x" /></div></div>;
-            return (
-              <details class="row" name="work">
-                <summary class="row-head">{head}<span class="r-x" aria-hidden="true" /></summary>
-                <div class="row-body">
-                  {(r.detail === "simplicity" || r.detail === "fellowship") && (
-                    <>
-                      <div class="prose">
-                        {r.body.map((t) => <p>{t}</p>)}
-                        {r.links && (
-                          <p class="prose-links">
-                            {r.links.map((l) => <a href={l.href}>{l.label}</a>)}
-                          </p>
-                        )}
-                      </div>
-                      <dl class="counts">
-                        {r.pairs?.map((c) => (
-                          <div>
-                            <dt>{c.k}</dt>
-                            <dd>{c.v}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </>
-                  )}
-
-                  {r.detail === "pipeline" && (
-                    <>
-                      <div class="prose">
-                        {r.body.map((t) => <p>{t}</p>)}
-                      </div>
-                      <div class="run s1 s2 s3" id="run" data-start={RUN_AT}>
-                        <div class="run-steps" id="run-steps" role="radiogroup" aria-label="Stage">
-                          {["Signal", "Scored", "Cut", "Approved"].map((t, j) => (
-                            <button type="button" role="radio" aria-checked={j === 3 ? "true" : "false"} tabindex={j === 3 ? 0 : -1} data-step={j}>{t}</button>
-                          ))}
-                        </div>
-                        <dl class="run-list run-tally" id="run-tally">
-                          <div class="at1"><dt><i class="sw sw-scored" />Scored</dt><dd data-k="scored">{runEp.cands.length}</dd></div>
-                          <div class="at2"><dt><i class="sw sw-cut" />Cut</dt><dd data-k="cut">{runEp.cands.filter((c) => c.cut).length}</dd></div>
-                          <div class="at3"><dt><i class="sw sw-approved" />Approved</dt><dd data-k="approved">{runEp.cands.filter((c) => c.cut && c.review === "approved").length}</dd></div>
-                          <div class="at3"><dt><i class="sw sw-passed" />Turned down</dt><dd data-k="passed">{runEp.cands.filter((c) => c.cut && c.review !== "approved").length}</dd></div>
-                        </dl>
-                        <div class="run-plot" id="run-plot">
-                          <div class="run-tip" id="run-tip" hidden>
-                            <dl>
-                              <div><dt>Score</dt><dd data-k="score" /></div>
-                              <div><dt>Starts</dt><dd data-k="starts" /></div>
-                              <div><dt>Length</dt><dd data-k="length" /></div>
-                              <div class="tip-state"><dt>State</dt><dd data-k="state" /></div>
-                            </dl>
-                          </div>
-                        </div>
-                        <dl class="run-list run-ep" id="run-ep">
-                          <div><dt>Episode</dt><dd data-k="episode">{RUN_AT + 1} of {eps.length}</dd></div>
-                        </dl>
-                        <dl class="run-list run-facts" id="run-facts">
-                          <div><dt>Length</dt><dd data-k="length">{Math.round(runEp.dur / 60)} min</dd></div>
-                          <div><dt>Comments</dt><dd data-k="comments">{num(runEp.comments)}</dd></div>
-                          <div><dt>Timestamps in comments</dt><dd data-k="stamped">{num(runEp.stamped)}</dd></div>
-                          <div><dt>Words</dt><dd data-k="words">{num(runEp.words)}</dd></div>
-                        </dl>
-                        <div class="run-eps" id="run-eps" role="radiogroup" aria-label="Episode" />
-                        <p class="run-all-name" id="run-all-name">All {f.episodes} episodes</p>
-                        <dl class="run-list run-all" aria-labelledby="run-all-name">
-                          <div><dt>Scored</dt><dd>{f.scored}</dd></div>
-                          <div><dt>Cut</dt><dd>{f.cut}</dd></div>
-                          <div><dt>Approved</dt><dd>{f.approved}</dd></div>
-                          <div><dt>Turned down</dt><dd>{f.passed}</dd></div>
-                        </dl>
-                      </div>
-                      <figure class="chart">
-                        <dl class="pairs readout" aria-live="off">
-                          <div><dt>Day</dt><dd id="d-day">27 Nov</dd></div>
-                          <div><dt>Views</dt><dd id="d-views">0</dd></div>
-                          <div><dt>Running total</dt><dd id="d-cum">0</dd></div>
-                        </dl>
-                        <div id="daily" class="chart-host" />
-                        <figcaption>
-                          <span>{home.chart.caption}</span>
-                          <span class="dim">{home.chart.source}</span>
-                        </figcaption>
-                      </figure>
-                    </>
-                  )}
-
-                  {r.detail === "lasal" && (
-                    <>
-                      <div class="prose">
-                        {r.body.map((t) => <p>{t}</p>)}
-                        {r.links && (
-                          <p class="prose-links">
-                            {r.links.map((l) => <a href={l.href}>{l.label}</a>)}
-                          </p>
-                        )}
-                      </div>
-                      <div class="strip">
-                        {strip.map((p) => (
-                          <figure>
-                            <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
-                            <figcaption>{p.caption}</figcaption>
-                          </figure>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </details>
-            );
-          })
-        }
-      </div>
-    </section>
-
-    <section class="outside" id="outside" aria-labelledby="h-out">
-      <h2 id="h-out" class="sr">Outside</h2>
-      <figure class="bleed">
-        <div class="window">
-          <img src={pics.tetonsPond.src} width={pics.tetonsPond.w} height={pics.tetonsPond.h} alt={pics.tetonsPond.alt} loading="lazy" decoding="async" />
+    <section class="scene">
+      <div class="words">
+        <h1 class="name"><span>Noah</span> <span>Airmet</span></h1>
+        <div>
+          <p class="lead">{home.lead}</p>
+          <p class="where">{home.where}</p>
         </div>
-        <figcaption>{pics.tetonsPond.caption}</figcaption>
-      </figure>
-      <div class="five">
-        {
-          outside.map((p) => (
-            <figure>
-              <div class="window"><img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></div>
-              <figcaption>{p.caption}</figcaption>
-            </figure>
-          ))
-        }
+        <ul class="list">
+          {home.jobs.map((j) => <li><a href={`#${j.id}`}>{j.name}</a></li>)}
+          <li><a href="#writing">Writing</a></li>
+        </ul>
       </div>
     </section>
 
-    <section class="contact" id="contact" aria-labelledby="h-contact">
-      <h2 id="h-contact" class="sr">Contact</h2>
-      <p class="statement">{home.contact}</p>
-      <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
-      <ul class="links">
-        <li><a href={site.resume}>Résumé</a></li>
-        <li><a href={site.github}>GitHub</a></li>
-        <li><a href={site.linkedin}>LinkedIn</a></li>
-        <li><a href={site.x}>X</a></li>
-      </ul>
+    {
+      home.jobs.map((j) => {
+        const [before, after] = j.body && j.link ? j.body.split(j.link.label) : [j.body, ""];
+        return (
+          <section class="scene" id={j.id}>
+            <div class="words">
+              <div>
+                <h2 class="title">{j.href ? <a href={j.href}>{j.name}</a> : j.name}</h2>
+                <p class="role"><b>{j.role}</b><br />{j.since}</p>
+              </div>
+              <div>
+                <p class="what">{j.what}</p>
+                {(j.body || j.link) && <p class="body">{before}{j.link && <a href={j.link.href}>{j.link.label}</a>}{after}</p>}
+              </div>
+            </div>
+          </section>
+        );
+      })
+    }
+
+    <section class="scene" id="writing" aria-labelledby="h-writing">
+      <div class="words">
+        <h2 class="sr" id="h-writing">Writing</h2>
+        <ul class="essays">
+          {
+            essays.map(({ id, data }) => (
+              <li>
+                <a href={`/writing/${id}/`}>
+                  <h3>{data.title}</h3>
+                  {data.title.length < 60 && <p>{data.description}</p>}
+                  <time datetime={isoDate(data.date)}>{longDate(data.date)}</time>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="scene" id="contact">
+      <div class="words">
+        <div>
+          <p class="ask">{home.contact}</p>
+          <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <ul class="links">
+            <li><a href={site.resume}>Résumé</a></li>
+            <li><a href={site.github}>GitHub</a></li>
+            <li><a href={site.linkedin}>LinkedIn</a></li>
+            <li><a href={site.x}>X</a></li>
+          </ul>
+        </div>
+        <figure class="face"><img src={home.portrait.src} width={home.portrait.w} height={home.portrait.h} alt={home.portrait.alt} loading="lazy" decoding="async" /></figure>
+      </div>
     </section>
   </main>
 
-  <footer class="end">
-    <p class="end-meta">
-      <span>La Sal Mountains, Utah</span>
-      <span><a href={site.lasal}>La Sal Institute</a> · Terrain: USGS 3DEP, © OpenStreetMap</span>
-    </p>
-  </footer>
+  <p class="credit">Terrain: USGS 3DEP, © OpenStreetMap</p>
 
   <script>
     import "../scripts/home.ts";

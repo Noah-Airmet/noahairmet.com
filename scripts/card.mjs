@@ -9,9 +9,7 @@ const { chromium } = await import(`${homedir()}/development/tools/ui-check/node_
 
 const base = process.argv[2] ?? "http://127.0.0.1:4321";
 const out = fileURLToPath(new URL("../public/og/card.png", import.meta.url));
-const browser = await chromium.launch({
-  executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-});
+const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.goto(`${base}/card/`, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);

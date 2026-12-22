@@ -1,6 +1,6 @@
 # noahairmet.com
 
-Noah Airmet's personal site: full-bleed live 3D La Sal Institute woodblock terrain (Three.js CDLOD from real USGS 3DEP elevation data, click-and-drag look-around) and Noah's own Utah/Wyoming mountain photos, an expandable work ledger with an interactive audience-signal pipeline figure, writing, and contact. Astro static, strict CSP, served as Cloudflare Workers static assets.
+Noah Airmet's personal site. The home page is one live view of the La Sal Mountains, drawn with Three.js from USGS 3DEP elevation data and printed in dots, and the day passes from dawn to night as the page scrolls through his work. Writing sits on its own pages. Astro static, strict CSP, served as Cloudflare Workers static assets.
 
 `docs/BEE-APP.md` covers Katie's workout app at `/bee`; read it before touching `public/bee/`.
 

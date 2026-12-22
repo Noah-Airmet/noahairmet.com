@@ -2,7 +2,7 @@ export const site = {
   name: "Noah Airmet",
   url: "https://noahairmet.com",
   description:
-    "Noah Airmet works in application security and compliance at Simplicity Group, contracts on AI automation and data pipelines, is Lead Technical Fellow at @transfigurism, and co-founded La Sal Institute.",
+    "Noah Airmet works in AI and application security at Ancient America Foundation and Simplicity Group, and builds automation for small organizations.",
   email: "noah.airmet@icloud.com",
   github: "https://github.com/Noah-Airmet",
   linkedin: "https://www.linkedin.com/in/noah-airmet-165669333",
@@ -10,11 +10,12 @@ export const site = {
   resume: "/resume/noah-airmet-resume.pdf",
   simplicity: "https://www.simplicitygroup.com/",
   mta: "https://x.com/transfigurism",
+  aaf: "https://ancientamericafoundation.org",
   lasal: "https://lasalinstitute.org",
   byu: "https://www.byu.edu/",
   safetypage: "https://safetypage.noahairmet.com",
   safetypageRepo: "https://github.com/Noah-Airmet/safetypage",
-  card: { image: "/og/card.png?v=9", width: 1200, height: 630 },
+  card: { image: "/og/card.png?v=10", width: 1200, height: 630 },
 };
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();

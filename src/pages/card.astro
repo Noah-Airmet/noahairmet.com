@@ -1,19 +1,15 @@
 ---
 // The share card (/card/): 1200x630 frame photographed into public/og/card.png
-// by scripts/card.mjs.
+// by scripts/card.mjs. The home page's first screen, still.
 import Page from "../layouts/Page.astro";
 import "../styles/card.css";
+import { home } from "../data/content";
 ---
 
 <Page title="Card" path="/card/" noindex bar={false}>
   <main id="main" class="card">
-    <div class="card-art">
-      <img src="/img/lasal-aerial-dither.webp" width="1600" height="1000" alt="" />
-      <h1 class="card-name">Noah Airmet</h1>
-    </div>
-    <div class="card-foot">
-      <p class="card-lede">Application security, AI automation, and data pipelines.</p>
-      <span class="card-domain">noahairmet.com</span>
-    </div>
+    <img src="/img/range/dawn-short.webp" width="1680" height="700" alt="" />
+    <h1 class="card-name">Noah Airmet</h1>
+    <p class="card-lede">{home.lead}</p>
   </main>
 </Page>
